@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="720" viewBox="0 0 1180 720" font-family="sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<text x="30" y="34" font-size="21" font-weight="bold">VRAM2 no gabinete do MC-1000 — pilha de alturas (corte lateral, alturas em escala)</text>
+<text x="30" y="58" font-size="13" fill="#444">z=0 na face superior da placa-mãe · cotas em mm · teto estimado, a conferir com plastilina (GABINETE.md, conferência nº 1)</text>
+<rect x="70" y="140" width="1040" height="168" fill="#fde8e8"/>
+<line x1="70" x2="1110" y1="238" y2="238" stroke="#c0392b" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="76" y="156" font-size="13" fill="#c0392b">teto estimado sob teclado/tampa: faixa 18–30, nominal ≈23</text>
+<text x="930" y="232" font-size="13" fill="#c0392b">nominal 23</text>
+<rect x="70" y="560" width="1040" height="22" fill="#2e7d32"/>
+<text x="76" y="598" font-size="13" fill="#2e7d32">placa-mãe (face superior z=0)</text>
+<line x1="62" x2="70" y1="560" y2="560" stroke="#888"/>
+<text x="30" y="564" font-size="12" fill="#666">0</text>
+<line x1="62" x2="70" y1="490" y2="490" stroke="#888"/>
+<text x="30" y="494" font-size="12" fill="#666">5</text>
+<line x1="62" x2="70" y1="420" y2="420" stroke="#888"/>
+<text x="30" y="424" font-size="12" fill="#666">10</text>
+<line x1="62" x2="70" y1="350" y2="350" stroke="#888"/>
+<text x="30" y="354" font-size="12" fill="#666">15</text>
+<line x1="62" x2="70" y1="280" y2="280" stroke="#888"/>
+<text x="30" y="284" font-size="12" fill="#666">20</text>
+<line x1="62" x2="70" y1="210" y2="210" stroke="#888"/>
+<text x="30" y="214" font-size="12" fill="#666">25</text>
+<line x1="62" x2="70" y1="140" y2="140" stroke="#888"/>
+<text x="30" y="144" font-size="12" fill="#666">30</text>
+<rect x="110" y="488.6" width="150" height="71.4" fill="#bdbdbd" stroke="#333" stroke-width="0.7"/>
+<text x="185.0" y="528" font-size="11.5" text-anchor="middle">soquete original 5,1</text>
+<rect x="118" y="434.0" width="134" height="54.6" fill="#90caf9" stroke="#333" stroke-width="0.7"/>
+<text x="185.0" y="465" font-size="11.5" text-anchor="middle">MC6847 corpo 3,9</text>
+<line x1="260" x2="274" y1="434" y2="434" stroke="#333"/>
+<text x="278" y="438" font-size="12.5" fill="#333">topo 9,0</text>
+<text x="185.0" y="622" font-size="14" font-weight="bold" text-anchor="middle">A · U19 original</text>
+<text x="185.0" y="640" font-size="12" fill="#444" text-anchor="middle">sem VRAM2</text>
+<rect x="360" y="488.6" width="170" height="71.4" fill="#bdbdbd" stroke="#333" stroke-width="0.7"/>
+<text x="445.0" y="528" font-size="11.5" text-anchor="middle">soquete original 5,1</text>
+<rect x="378" y="462" width="4" height="43" fill="#f9a825"/>
+<rect x="404" y="462" width="4" height="43" fill="#f9a825"/>
+<rect x="430" y="462" width="4" height="43" fill="#f9a825"/>
+<rect x="456" y="462" width="4" height="43" fill="#f9a825"/>
+<rect x="482" y="462" width="4" height="43" fill="#f9a825"/>
+<rect x="508" y="462" width="4" height="43" fill="#f9a825"/>
+<text x="445.0" y="479" font-size="11.5" text-anchor="middle">pinos torneados expostos 1,9</text>
+<rect x="348" y="439.6" width="194" height="22.4" fill="#a5d6a7" stroke="#333" stroke-width="0.7"/>
+<text x="445.0" y="455" font-size="11.5" text-anchor="middle">placa VRAM2 1,6  (face inferior z=7,0)</text>
+<rect x="360" y="380.8" width="170" height="58.8" fill="#ffe082" stroke="#333" stroke-width="0.7"/>
+<text x="445.0" y="414" font-size="11.5" text-anchor="middle">soquete novo torneado 4,2</text>
+<rect x="368" y="326.2" width="154" height="54.6" fill="#90caf9" stroke="#333" stroke-width="0.7"/>
+<text x="445.0" y="358" font-size="11.5" text-anchor="middle">MC6847 corpo 3,9</text>
+<line x1="542" x2="556" y1="326" y2="326" stroke="#1565c0"/>
+<text x="560" y="330" font-size="12.5" fill="#1565c0">TOPO 16,7  ·  folga nominal ≈6,3</text>
+<line x1="542" x2="556" y1="462" y2="462" stroke="#333"/>
+<text x="560" y="466" font-size="12.5" fill="#333">z_b=7,0</text>
+<text x="445.0" y="622" font-size="14" font-weight="bold" text-anchor="middle">B · U19 com VRAM2 (recomendado)</text>
+<text x="445.0" y="640" font-size="12" fill="#444" text-anchor="middle">pinos acertados p/ z_b=7,0</text>
+<rect x="750" y="492.8" width="130" height="67.2" fill="#ce93d8" stroke="#333" stroke-width="0.7"/>
+<text x="815.0" y="530" font-size="11.5" text-anchor="middle">Z80/RAM/244 soldado ≈4,8</text>
+<text x="815.0" y="481" font-size="11.5" text-anchor="middle" fill="#6a1b9a">folga embaixo ≈2,2</text>
+<rect x="718" y="439.6" width="194" height="22.4" fill="#a5d6a7" stroke="#333" stroke-width="0.7"/>
+<text x="815.0" y="455" font-size="11.5" text-anchor="middle">braço norte da VRAM2 1,6</text>
+<rect x="730" y="380.8" width="170" height="58.8" fill="#ffe082" stroke="#333" stroke-width="0.7"/>
+<text x="815.0" y="414" font-size="11.5" text-anchor="middle">soquete torneado 4,2</text>
+<rect x="738" y="326.2" width="154" height="54.6" fill="#90caf9" stroke="#333" stroke-width="0.7"/>
+<text x="815.0" y="358" font-size="11.5" text-anchor="middle">6264/6116/GAL corpo 3,9</text>
+<line x1="710" x2="920" y1="375" y2="375" stroke="#6a1b9a" stroke-dasharray="5 4"/>
+<text x="924" y="379" font-size="12" fill="#6a1b9a">soldado direto: topo 13,2</text>
+<line x1="912" x2="926" y1="326" y2="326" stroke="#1565c0"/>
+<text x="930" y="330" font-size="12.5" fill="#1565c0">TOPO 16,7</text>
+<text x="815.0" y="622" font-size="14" font-weight="bold" text-anchor="middle">C · Braço norte (U18)</text>
+<text x="815.0" y="640" font-size="12" fill="#444" text-anchor="middle">6264 + 6116 + GALs em soquete</text>
+<line x1="70" x2="1110" y1="406" y2="406" stroke="#00838f" stroke-dasharray="2 5"/>
+<text x="76" y="401" font-size="12" fill="#00838f">face superior da plaquinha original ≥≈11,0 (envelope de fábrica, inferido)</text>
+<text x="30" y="706" font-size="12" fill="#444">Pilha mínima (placa encostada no soquete original, z_b=5,1): topo 14,8 · perfil baixo com z_b=7,0: topo 15,0 · Preparado por Marcelo Coelho Silva.</text>
+</svg>

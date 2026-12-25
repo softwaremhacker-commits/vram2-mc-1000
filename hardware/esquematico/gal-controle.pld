@@ -1,0 +1,30 @@
+GAL22V10
+VRAM2-CONTROLE U3 combinacional - NAO COMPILADO, conferir sintaxe (galette/galasm/CUPL)
+Y1N Y2N Y3N WEN WEDN A9 A10 ATTREN PG0 PG1 GND GND
+GND A11_64 A12_64 CS2_64 WE64N CS16N WE16N G245N DIR245 A9_16 A10_16 VCC
+
+; Nomes com sufixo N sao ativos em nivel baixo (ex.: Y3N = /Y3 do conector).
+; Pinos: 1=/Y1 2=/Y2 3=/Y3 4=/WE 5=/WE_D 6=A'9 7=A'10 8=ATTR_EN 9=PG0
+;        10=PG1 11=GND 12=GND 13=GND 14=A11_64 15=A12_64 16=CS2_64
+;        17=/WE64 18=/CS16 19=/WE16 20=/G245 21=DIR245 22=A9_16 23=A10_16
+;        24=VCC. Todas as macrocelulas combinacionais.
+
+A11_64 = /(Y1N * Y3N)
+A12_64 = /(Y2N * Y3N)
+CS2_64 = /(ATTREN * /Y3N)
+WE64N  = WEDN + (ATTREN * /Y3N)
+CS16N  = /ATTREN
+WE16N  = WEDN + /(ATTREN * /Y3N)
+G245N  = /(ATTREN * /Y3N)
+DIR245 = /WEN
+A9_16  = (/Y3N * A9) + (Y3N * PG0)
+A10_16 = (/Y3N * A10) + (Y3N * PG1)
+
+DESCRIPTION
+VRAM2 U3 GAL de controle. TOP = ATTREN AND (NOT /Y3): com atributos
+ligados, acesso da CPU ao topo ($9800-$9FFF) desabilita o 6264 (CS2=0,
+/WE64 bloqueado), seleciona o 6116 (/CS16=0, /WE16 segue /WE_D) e habilita
+o 74HCT245 entre AT e D' (DIR = /WE: leitura AT->D', escrita D'->AT).
+A11/A12 do 6264 reconstruidos de /Y1,/Y2,/Y3. A9/A10 do 6116: pagina
+PG0/PG1 na varredura, A'9/A'10 no acesso da CPU ao topo.
+Ver ESQUEMATICO.md secao 5.

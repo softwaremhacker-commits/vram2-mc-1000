@@ -1,0 +1,5 @@
+pinos conferidos: 416
+divergencias: 0
+
+DRC counts: {'silk_overlap': 45, 'silk_over_copper': 28, 'solder_mask_bridge': 6, 'lib_footprint_issues': 76, 'silk_edge_clearance': 1, 'courtyards_overlap': 34, 'clearance': 8, 'unconnected_items': 21}
+redes nao conectadas: ['+5V', 'AT1', 'AT4', 'AT6', 'GND']

@@ -6,7 +6,14 @@ A **VRAM2** é o conceito de uma plaquinha substituta da placa filha de VRAM do 
 
 ## Estado
 
-Conceito registrado. Nada projetado, comprado ou fabricado. Projeto e fabricação dependem de ordem nova.
+Projeto executado em 25/12/2026 por ordem de Marcelo: 2 chips de memória
+(6264 de dados + 6116 de atributos), MC6847 alojado na placa em interposer,
+fisicamente compatível com a placa principal e cabimento no gabinete
+verificado — **cabe, condicional, folga estimada de ≈6,3 mm**, pendente a
+medida do teto interno no exemplar. Esquemático, geometria, gabinete e
+layout KiCad em [PROJETO.md](PROJETO.md) e `hardware/`. Nada comprado ou
+fabricado; fabricação só com aprovação expressa e depois das conferências
+mecânicas no exemplar.
 
 ## O que a VRAM2 propõe
 
@@ -22,6 +29,11 @@ Conceito registrado. Nada projetado, comprado ou fabricado. Projeto e fabricaç�
 - [Plano de atributos e o precedente PC-6001](ATRIBUTOS-PC6001.md) — formato do atributo, endereçamento em paralelo, sincronização e riscos.
 - [Interposer do MC6847](INTERPOSER.md) — a placa carregando o chip de vídeo no soquete original.
 - [Estado e decisões](ESTADO-E-DECISOES.md) — o que está decidido, o que falta decidir e o que conferir no exemplar.
+- [Projeto da placa](PROJETO.md) — arquitetura final, cabimento no gabinete, custo e estado do layout.
+- `hardware/esquematico/` — circuito completo, netlist pino a pino e equações das GALs.
+- `hardware/geometria/` — cotas em planta e conferências no exemplar.
+- `hardware/gabinete/` — pilha de alturas e veredito de cabimento.
+- `hardware/layout/` — placa KiCad, DRC, Gerbers, BOM, pick-place e renders.
 
 ## Fontes
 
