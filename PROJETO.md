@@ -88,3 +88,16 @@ gravador XGecu T48.
 
 Fabricação e compra só com aprovação expressa, depois das conferências
 mecânicas no exemplar.
+
+## Atualização 26/12/2026 — fechamento de roteamento
+
+Rodada executada conforme preparado (R101–R108 horizontais, +5V
+0,40 mm): clearance, solder-mask, hole e copper-edge zerados; restam
+24 unconnected_items (11 redes de sinal AT/ATB/Dp2/nY3 + 12 itens de
+zona GND), netlist 416 pinos 0 divergências. Não fechou em 2 camadas
+no posicionamento atual; gargalo, tentativas e menor mudança que
+fecha (4 camadas ou alargar/reposicionar no braço norte, decisão de
+Marcelo) em hardware/layout/LAYOUT.md. JEDEC das duas GAL22V10 gerado
+e verificado (hardware/esquematico/VERIFICACAO-JEDEC.md). Nada
+comprado ou fabricado; fabricação depende das conferências mecânicas
+no exemplar e de aprovação expressa.

@@ -35,8 +35,8 @@ de jumper, padrão porta $80.
 
 ## Pendências
 
-- Fechar roteamento sem trilhas fora do contorno e DRC limpo (LAYOUT.md).
-- Gerar JEDEC das GALs (compilador) e conferir suporte no gravador.
+- Fechar roteamento: rodada 25–26/12/2026 zerou clearance/solder-mask, mas restam 24 unconnected (11 redes de sinal + zona GND); gargalo e menor mudança em hardware/layout/LAYOUT.md. Gerbers parciais não fabricáveis.
+- JEDEC das GALs gerado e verificado por equivalência exaustiva (hardware/esquematico/VERIFICACAO-JEDEC.md); suporte ATF22V10/GAL22V10 no XGecu T48 a conferir no Xgpro.
 - Conferências no exemplar: cotas J1×J2, teto sob tampa (plastilina),
   obstáculos sob faixa/braço, caixa do RF, gênero/passo dos pinos,
   temporização da concessão e da fronteira da célula.

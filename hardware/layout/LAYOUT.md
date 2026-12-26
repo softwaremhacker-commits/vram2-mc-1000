@@ -177,3 +177,44 @@ No KiCad: `kx = x+15`, `ky = 112−y`.
    soquete, altura sob teclado/tampa, obstáculos sob faixa sul (jumpers) e
    sob o braço, gênero/passo dos pinos torneados.
 5. Só então regenerar Gerbers e considerar protótipo.
+
+## Rodada de fechamento 25–26/12/2026 — placar (não fechou)
+
+Preparado por Marcelo Coelho Silva.
+
+Executada a segunda rodada preparada: R101–R108 horizontais rotação 0
+y=66,62; +5V a 0,40 mm com clearance 0,15 mm. Resultado no melhor estado
+(`backup-rodada2-pre/vram2-missing6-island0.kicad_pcb`, restaurado como
+`vram2.kicad_pcb`): **clearance 0, solder_mask_bridge 0, hole_clearance 0,
+copper_edge_clearance 0**; **unconnected_items 24** — 12 itens de zona GND
+(fragmentos do plano F.Cu) e 12 conexões de sinal em 11 redes:
+AT0, AT1, AT2, AT3, AT7, ATB0, ATB1, ATB3, ATB4, Dp2, nY3.
+Netlist reconferida: 416 pinos, 0 divergências. Avisos restantes:
+silk_overlap 45, silk_over_copper 28, silk_edge_clearance 1,
+courtyards_overlap 27, lib_footprint_issues 76, track_dangling 10,
+via_dangling 3. Regras mantidas: sinal 0,20 mm, clearance 0,15 mm,
+via 0,6/0,3.
+
+Tentativas que não fecharam: reparo incremental Freerouting 2.1.0
+(40+60 passes, 12 conexões presas com fiação protegida); rip amplo de
+29 redes vizinhas + 80 passes (timeout de 1.500 s sem SES); reroteamento
+completo Freerouting 1.9.0 100 passes (auto-routing concluiu em
+8–23 min, mas a otimização não terminou dentro do teto e nenhum SES foi
+gravado); roteador A* dirigido próprio (componentes fragmentados,
+sem caminho limpo). Gargalo: o corredor entre U2/U7/U8 e a coluna
+U5/U6 no braço norte está saturado em 2 camadas com via 0,6/0,3 —
+as redes AT/ATB precisam cruzar Dp/Ap/ATL já roteadas e não há
+canal livre sem deslocar componentes.
+
+Menor mudança que fecha, a decidir por Marcelo: (a) 4 camadas mantendo
+o posicionamento (custo de PCB maior, sem redesenho mecânico); ou
+(b) alargar o braço norte para leste / reposicionar U8, o que exige
+revalidar geometria e cabimento no gabinete. **Gerbers do estado
+parcial não servem para fabricar e não foram regenerados como
+fechados.** Fabricação segue dependendo das conferências mecânicas
+no exemplar e da aprovação expressa de Marcelo.
+
+JEDEC gerado e verificado: ver `../esquematico/VERIFICACAO-JEDEC.md`
+(gal-controle.jed e gal-estado.jed, equivalência exaustiva contra os
+.pld, 0 divergências). Suporte a ATF22V10/GAL22V10 no XGecu T48:
+não verificável localmente — conferir no Xgpro antes de gravar.
