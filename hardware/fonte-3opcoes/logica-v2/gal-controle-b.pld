@@ -1,0 +1,43 @@
+GAL22V10
+VRAM2-3OP U22 GAL controle B combinacional (modo/enables/endereco U2)
+MODE0 MODE1 ATTREN FONTEN MAPQ Y3N PHASE PG0 PG1 AP9 AP10 GND
+GND TOPEN U2EN U2CPU U12EN A9NF A10NF FONTADDR ATTREFF U12CPU G245BN VCC
+
+; Pinos: 1=MODE0 2=MODE1 3=ATTR_EN 4=FONT_EN 5=MAP_Q 6=/Y3
+;        7=PHASE_EFF 8=PG0 9=PG1 10=A'9 11=A'10 12=GND 13=GND
+;        14=TOP_EN 15=U2_EN 16=U2_CPU 17=U12_EN 18=A9_NF 19=A10_NF
+;        20=FONT_ADDR_U2 21=ATTR_EFF 22=U12_CPU 23=/G245B 24=VCC.
+; Todas combinacionais, equacoes so em entradas primarias (sem feedback).
+; Definicoes (ver ESQUEMATICO-3OPCOES.md secao 3):
+;   FONT_EFF = FONTEN*(MODE0+MODE1)        ; modo 00 ignora FONT_EN
+;   ATTR_EFF = ATTREN*(MODE1+/MODE0+/FONTEN) ; modo 01 c/ fonte: fonte vence
+;   MAP_EFF  = MAPQ*MODE1*MODE0            ; MAP_Q so vale no modo 11
+;   TOP_EN   = ATTR_EFF+FONT_EFF+MAP_EFF
+;   U2_CPU   = TOP_EN*Y3A*/MAP_EFF ; U12_CPU = Y3A*MAP_EFF (MAP_EFF=>TOP_EN)
+; U2EN e U12EN estao na forma simplificada provada em sim_3op.py:
+;   U2_EN  = ATTR_EFF + fonte-em-U2(modos 01/10)
+;            + (modo 11, FONT_EN, sem MAP, CPU no topo mirando U2)
+;   U12_EN = modo11*(FONT_EN + MAP_Q*Y3A)
+; A9NF/A10NF = fonte A do mux de endereco de U2 (FONT_ADDR_U2=0):
+;   CPU no topo -> A'9/A'10; dividida c/ atributo -> 1/1; demais -> PG0/PG1.
+;   Fora desses casos (fonte selecionada ou U2 deselecionado) e don't-care.
+
+TOPEN    = ATTREN*(MODE1+/MODE0+/FONTEN) + FONTEN*(MODE0+MODE1) + MAPQ*MODE1*MODE0
+U2EN     = ATTREN*(MODE1+/MODE0+/FONTEN) + FONTEN*(/MODE1*MODE0+MODE1*/MODE0) + MODE1*MODE0*FONTEN*/MAPQ*/Y3N
+U2CPU    = /Y3N*(ATTREN*(MODE1+/MODE0+/FONTEN)+FONTEN*(MODE0+MODE1))*(/MAPQ+/MODE1+/MODE0)
+U12EN    = MODE1*MODE0*(FONTEN+MAPQ*/Y3N)
+A9NF     = /Y3N*AP9 + Y3N*MODE1*/MODE0*ATTREN + Y3N*PG0*(/MODE1+MODE0)
+A10NF    = /Y3N*AP10 + Y3N*MODE1*/MODE0*ATTREN + Y3N*PG1*(/MODE1+MODE0)
+FONTADDR = Y3N*FONTEN*/MODE1*MODE0 + Y3N*FONTEN*MODE1*/MODE0*(/ATTREN+PHASE)
+ATTREFF  = ATTREN*(MODE1+/MODE0+/FONTEN)
+U12CPU   = /Y3N*MAPQ*MODE1*MODE0
+G245BN   = /(/Y3N*MAPQ*MODE1*MODE0)
+
+DESCRIPTION
+VRAM2 3 opcoes, U22 GAL de controle B (adicional; justificativa de pinos
+no ESQUEMATICO-3OPCOES.md secao 6). Decodifica MODE1/MODE0 (JP6/JP5),
+ATTR_EN (JP1), FONT_EN (JP7) e MAP_Q (sequencia magica) nos enables
+efetivos, no alvo da CPU no topo, na selecao do mux de endereco de U2
+(FONT_ADDR_U2, com override da CPU no topo e fase na dividida) e nos bits
+A9/A10 nao-fonte de U2. PHASE = PHASE_EFF (fase fonte, ja mascarada pela
+janela de captura pos-/MS).

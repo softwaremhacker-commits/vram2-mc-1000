@@ -1,43 +1,70 @@
-# VRAM2 — placa de VRAM com atributos para o CCE MC-1000
+# VRAM2 — placa de VRAM com atributos e fonte externa para o CCE MC-1000
 
 Preparado por Marcelo Coelho Silva.
 
-A **VRAM2** é o conceito de uma plaquinha substituta da placa filha de VRAM do CCE MC-1000, com seleção texto/semigráfico célula a célula e plano de atributos. O nome e a especificação foram definidos em 25/12/2026.
+A **VRAM2** substitui a plaquinha suspensa de VRAM do CCE MC-1000 e
+aloja fisicamente a RAM de vídeo (6264 + 6116) e o MC6847, ligada à
+placa-mãe só pelos conectores originais da plaquinha e do MC6847, sem
+fio nem corte de trilha. Os 2 KiB acima dos 6 KiB lidos pelo MC6847
+(janela $9800–$9FFF) implementam fonte de caracteres externa e tabela
+de atributos que alterna, célula a célula, os modos que o MC6847 já
+tem: texto/semigráfico, bloco-4/bloco-6, paleta, inverso e
+interno/externo. O latch da porta $80 da placa-mãe é só sinalização de
+entrada — o tratamento é todo na VRAM2, por multiplexadores de modo e
+de DD; com atributo e fonte desligados, a máquina é a original.
 
-## Estado
+## Estado (26/12/2026)
 
-Projeto executado em 25/12/2026 por ordem de Marcelo: 2 chips de memória
-(6264 de dados + 6116 de atributos), MC6847 alojado na placa em interposer,
-fisicamente compatível com a placa principal e cabimento no gabinete
-verificado — **cabe, condicional, folga estimada de ≈6,3 mm**, pendente a
-medida do teto interno no exemplar. Esquemático, geometria, gabinete e
-layout KiCad em [PROJETO.md](PROJETO.md) e `hardware/`. Nada comprado ou
-fabricado; fabricação só com aprovação expressa e depois das conferências
-mecânicas no exemplar.
+Placa única com **três opções de montagem** da fonte externa, por
+população e jumpers, mais o modo base só atributos:
 
-## O que a VRAM2 propõe
+1. **Um-ou-outro** — o 6116 é atributo ou fonte, nunca os dois.
+2. **Dividida** — atributo 512 B + fonte 1.536 B no mesmo 6116
+   (leitura literal da especificação), mistura interno/externo por célula.
+3. **Terceiro chip** — segundo 6116 só para a fonte, 4 planos de atributo.
 
-- Substituir a plaquinha suspensa original de VRAM (três SRAM 6116 de 2 KiB, com espaço e trilhas para um quarto chip) por uma placa com lógica própria.
-- Misturar texto e blocos semigráficos na mesma tela, célula a célula, chaveando o pino A/S do MC6847 em sincronismo com a varredura — evolução do mod de blocos coloridos do grupo de usuários.
-- Usar o quarto chip 6116 como **plano de atributos** de 512 bytes, um atributo por célula da tela de texto de 32×16, no formato do NEC PC-6001, comandando os pinos de modo do MC6847 por célula: texto/semigráfico, bloco-4/bloco-6, paleta e inverso.
-- Opcionalmente, carregar o próprio MC6847 num interposer encaixado no soquete original de 40 pinos, sem fio voando nem corte de trilha, reversível ao retirar a placa.
+Código de caractere de **8 bits/256** com a fonte ativa, formato por
+JP8: opções 1/3 fonte 256×8 exatos ou 128×12; opção 2 dividida 256×6
+ou 128×12 (limite declarado da opção); 256×12 não cabe em 6116.
+
+**Lógica v2 fechada**: 174 componentes, 237 redes, simulação de
+86.499 casos com 0 falhas, 3 GAL22V10 com JEDEC verificado
+(checksums CA672/C11D7/C91F3). **Layout não fechou em 2 camadas**
+(237 unconnected; sem Gerbers/BOM finais) — decisão pendente de
+Marcelo: 4 camadas no mesmo contorno (recomendada) ou rodada longa
+incerta em 2 camadas. Nada comprado ou fabricado; fabricação só com
+aprovação expressa, depois das conferências no exemplar e de
+osciloscópio no protótipo. Placar completo em
+[ESTADO-E-DECISOES.md](ESTADO-E-DECISOES.md) e
+`hardware/fonte-3opcoes/INTEGRACAO.md`.
 
 ## Documentos
 
-- [Conceito](CONCEITO.md) — a ideia, o que ela ganha sobre o original e sobre o mod clássico.
-- [Circuito original da VRAM](CIRCUITO-ORIGINAL.md) — como a seleção da VRAM funciona no MC-1000, pelo esquemático da CCE/Eltec.
-- [Plano de atributos e o precedente PC-6001](ATRIBUTOS-PC6001.md) — formato do atributo, endereçamento em paralelo, sincronização e riscos.
-- [Interposer do MC6847](INTERPOSER.md) — a placa carregando o chip de vídeo no soquete original.
-- [Estado e decisões](ESTADO-E-DECISOES.md) — o que está decidido, o que falta decidir e o que conferir no exemplar.
-- [Projeto da placa](PROJETO.md) — arquitetura final, cabimento no gabinete, custo e estado do layout.
-- `hardware/esquematico/` — circuito completo, netlist pino a pino e equações das GALs.
-- `hardware/geometria/` — cotas em planta e conferências no exemplar.
-- `hardware/gabinete/` — pilha de alturas e veredito de cabimento.
-- `hardware/layout/` — placa KiCad, DRC, Gerbers, BOM, pick-place e renders.
+- [Projeto da placa](PROJETO.md) — arquitetura, conformidade, placar
+  da lógica/layout, gabinete e custo.
+- [Manual de montagem e uso](MANUAL-MONTAGEM-3OPCOES.md) — população
+  base/1/2/3, jumpers JP1–JP8, comandos e formatos de fonte.
+- [Estado e decisões](ESTADO-E-DECISOES.md)
+- [Conceito](CONCEITO.md) · [Circuito original](CIRCUITO-ORIGINAL.md) ·
+  [Atributos e precedente PC-6001](ATRIBUTOS-PC6001.md) ·
+  [Interposer](INTERPOSER.md) ·
+  [Estudo da fonte externa](ESTUDO-FONTE-EXTERNA.md) ·
+  [Modos do MC6847](MODOS-MC6847-128.md)
+- `hardware/fonte-3opcoes/logica-v2/` — esquemático/netlist, simulação,
+  BOM lógica, GALs `.pld`/`.jed` e verificação JEDEC.
+- `hardware/fonte-3opcoes/layout-final/` — layout KiCad em L, DRC e
+  scripts (melhor estado, não fabricável).
+- `hardware/esquematico/`, `hardware/geometria/`, `hardware/gabinete/`,
+  `hardware/layout/` — base anterior só-atributos e referência mecânica.
 
 ## Fontes
 
-- Esquemático do MC-1000 em *Esquemas Elétricos — Linha Completa de Informática*, DECAT/CCE, editora Eltec (folhas n35–n38), digitalização de Alexandre "Tabajara" Souza no Internet Archive.
+- Esquemático do MC-1000 em *Esquemas Elétricos — Linha Completa de
+  Informática*, DECAT/CCE, editora Eltec (folhas n35–n38), digitalização
+  de Alexandre "Tabajara" Souza no Internet Archive.
 - Site dos usuários do MC-1000: https://sites.google.com/site/ccemc1000
 - Mod de blocos coloridos de Victor Trucco, no soquete do VDP.
-- NEC PC-6001 e seu controlador de vídeo Mitsubishi M5C6847P-1, clone do MC6847.
+- NEC PC-6001 e seu controlador de vídeo Mitsubishi M5C6847P-1, clone do
+  MC6847.
+
+Preparado por Marcelo Coelho Silva.

@@ -1,0 +1,101 @@
+# VRAM2 três opções — integração final e publicação (26/12/2026)
+
+Preparado por Marcelo Coelho Silva.
+
+Integração das frentes lógica v2, layout e documentos, com publicação
+no GitHub `vram2-mc-1000` e sincronização no Dropbox
+`Doc/MC-1000/VRAM2/`. Nada comprado ou fabricado.
+
+## Placar
+
+- **Lógica v2 fechada** (`logica-v2/`): 174 componentes, 237 redes,
+  907 pinos; simulação **86.499 casos, 0 falhas**; 3 GAL JEDEC
+  verificados por enumeração exaustiva, **0 divergências**, checksums
+  de fusíveis **CA672 / C11D7 / C91F3**. Suporte a ATF22V10 no XGecu
+  T48 não verificável localmente — conferir no Xgpro antes de gravar.
+- **Código 8 bits/256 por JP8/FMT8**: opções 1/3 fonte 256×8 = 2.048 B
+  exatos ou 128×12; opção 2 dividida 256×6 ou 128×12, limite declarado
+  da opção; 256×12 não cabe em 6116. Inverso pelo atributo (`INV_NF`);
+  desligado compatível com o original.
+- **Conformidade**: VRAM física 6264 + 6116 e MC6847 soqueteado na
+  placa; só J1 (plaquinha suspensa) + J2 (interposer no soquete do
+  MC6847) ligam à mãe; 2 KiB $9800–$9FFF para fonte + atributos, opção 2
+  é a leitura literal; latch 74374 da porta $80 só sinalização,
+  tratamento na VRAM2 via mux de modo/DD, nenhum tap direto com
+  atributo/fonte ativos.
+- **Layout NÃO fechou em 2 camadas** (`layout-final/`): netlist
+  907 pinos/0 divergências; clearance/solder-mask/copper-edge/hole/
+  dangling zero; **unconnected 237** (GND 33 + sinal 204 em ~120
+  redes); silk_overlap 184, silk_over_copper 56, courtyards_overlap
+  104, lib_footprint_issues 174. Sem Gerbers nem BOM finais. Gargalo:
+  densidade geral, 174 comps/237 redes/907 pinos em 7.032 mm².
+
+## Documentos atualizados/criados na raiz do projeto
+
+- `PROJETO.md`, `ESTADO-E-DECISOES.md`, `README.md` — atualizados para
+  a placa única três opções lógica v2, sem placeholders.
+- `MANUAL-MONTAGEM-3OPCOES.md` — novo na raiz, a partir do rascunho de
+  `docs-prep/` corrigido com as referências reais: JP5 MODE0, JP6
+  MODE1, JP7 FONT_EN, JP8 FMT8, R201–R208 × R211–R218, população
+  base/1/2 com 27 chips e opção 3 com 32, comandos e formatos de fonte
+  (256×8, 256×6, 128×12). Correção sobre o rascunho: MAP só existe na
+  opção 3; na opção 1 a janela mostra o U2 inteiro.
+
+Crédito em tudo, só: "Preparado por Marcelo Coelho Silva."
+
+## O que entra na publicação
+
+GitHub `softwaremhacker-commits/vram2-mc-1000` (snapshot UTF-8) e
+Dropbox `Doc/MC-1000/VRAM2/` (ZIPs + documentos soltos), com o mesmo
+conteúdo:
+
+- Raiz: todos os `.md` do projeto (README, PROJETO, ESTADO-E-DECISOES,
+  MANUAL-MONTAGEM-3OPCOES, CONCEITO, CIRCUITO-ORIGINAL,
+  ATRIBUTOS-PC6001, INTERPOSER,
+  ESTUDO-FONTE-EXTERNA, MODOS-MC6847-128).
+- `hardware/fonte-3opcoes/INTEGRACAO.md` (este relatório).
+- `hardware/fonte-3opcoes/logica-v2/`: ESQUEMATICO-3OPCOES.md,
+  VERIFICACAO-JEDEC.md, SIMULACAO.txt, BOM-LOGICA.csv, circuit_3op.py,
+  sim_3op.py, gerar_bom.py, verificar_jedec_3op.py, gal-controle-a/b e
+  gal-estado `.pld`/`.jed`.
+- `hardware/fonte-3opcoes/layout-final/`: LAYOUT-3OPCOES.md,
+  drc-report-3op.txt, netlist-check-3op.txt, scripts `.py`,
+  melhor-estado-v2.kicad_pcb (idêntico a vram2-3op.kicad_pcb, md5
+  449a1f8c9a3fcbdd5966fa8e37678754), vram2-3op.kicad_pro/.kicad_prl,
+  vram2-3op.dsn.
+
+Fora da publicação, declaradamente: `logica/` (v1 superada pela v2),
+`layout-prep/`, `docs-prep/` (rascunhos promovidos), `base/` (cópia da
+base), logs de rodada, `__pycache__`, e os KiCad intermediários de
+layout (placement/routed de rodada — regeneráveis pelos scripts; o
+melhor estado entra). A base anterior (`hardware/esquematico/`,
+`geometria/`, `gabinete/`, `layout/`) já estava publicada e não foi
+republicada nesta integração.
+
+## Publicação e leitura de volta
+
+Registro da publicação (commit, arquivos, tamanhos e hashes conferidos
+na leitura de volta do GitHub e do Dropbox) na seção abaixo, preenchida
+após a conferência. Publicação só é declarada com leitura de volta
+batendo com o local.
+
+<!-- PUBLICACAO-RESULTADO -->
+Publicação executada nesta integração; resultado conferido registrado
+abaixo após a leitura de volta.
+<!-- /PUBLICACAO-RESULTADO -->
+
+## Decisão pendente de Marcelo
+
+**Camadas do layout**: (a) **4 camadas**, mesmo contorno e mesma
+altura — recomendada, fecha o gargalo de densidade com folga; ou
+(b) manter 2 camadas com rodada fresca longa e incerta (horas de CPU,
+sem garantia) e/ou via menor 0,5/0,25 mm + trilha 0,15 mm (regras a
+conferir no fabricante). Sem essa decisão não há Gerbers/BOM finais.
+
+Fabricação e compra só com aprovação expressa, depois da decisão de
+camadas, das conferências no exemplar (cotas J1×J2, teto sob a tampa,
+obstáculos sob braço/faixa, gênero/passo dos pinos) e das conferências
+de osciloscópio no protótipo (amostragem de DD, fase do contador de
+linha, glitch na fronteira da célula).
+
+Preparado por Marcelo Coelho Silva.

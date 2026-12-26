@@ -1,0 +1,26 @@
+VRAM2 tres opcoes v2 codigo 8 bits - simulacao logica (sim_3op.py)
+Preparado por Marcelo Coelho Silva.
+
+- GAL B (U22) entradas x especificacao: 2048 casos
+- GAL B A9_NF/A10_NF (casos relevantes): 1088 casos
+- GAL A (U3) entradas x especificacao: 4096 casos
+- sistema populacao base/1/2: 2304 casos
+- sistema populacao 3: 1536 casos
+- FONT_SEL modos x enables x celula: 1024 casos
+- FA formato x linha x codigo8: 8192 casos
+- cobertura fonte 256x8: 1 casos
+- cobertura fonte 256x6: 1 casos
+- cobertura fonte 128x12: 1 casos
+- celula v2 FONT_SEL/branco/INV: 65536 casos
+- sequencia magica bytes de comando: 256 casos
+- sequencia magica fora da regiao: 1 casos
+- contador linha fileira 0-11: 1 casos
+- contador linha clear /FS: 1 casos
+- contador preset centralizacao 1110: 1 casos
+- contador preset centralizacao 1101: 1 casos
+- netlist componentes: 174 casos
+- netlist redes: 237 casos
+- TOTAL: 86499 casos, 0 falhas
+
+0 falhas: sem dois drivers em D'/AT/FIO/FONT (DDc tem o mux como unico driver), alvo unico da CPU no topo, enderecos U2/U12 corretos por opcao/fase/formato (FA 256x8=2048, 256x6=1536, 128x12=1536 exatos), FONT_SEL/branco/INV por modo x formato x linha x codigo8, sequencia magica e contador de linha (modelo com a premissa de fase do RP declarada).
+Fora do modelo (osciloscopio): instante de amostragem de DD pelo MC6847, fase real RP/HS do contador, DA0//MS na primeira celula, atrasos RC reais.

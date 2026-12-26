@@ -1,0 +1,34 @@
+GAL22V10
+VRAM2-3OP U3 GAL controle A combinacional (6264 + CS/WE/245 de U2/U12)
+Y1N Y2N Y3N WEN WEDN U2EN U2CPU TOPEN U12EN U12CPU MODE1 GND
+MODE0 A11_64 A12_64 CS2_64 WE64N CS16N WE16N G245N DIR245 CS12N WE12N VCC
+
+; Sufixo N = ativo em nivel baixo (Y3N = /Y3, WEN = /WE, WEDN = /WE_D).
+; Pinos: 1=/Y1 2=/Y2 3=/Y3 4=/WE 5=/WE_D 6=U2_EN 7=U2_CPU 8=TOP_EN
+;        9=U12_EN 10=U12_CPU 11=MODE1 12=GND 13=MODE0 14=A11_64 15=A12_64
+;        16=CS2_64 17=/WE64 18=/CS16 19=/WE16 20=/G245 21=DIR245
+;        22=/CS12 23=/WE12 24=VCC. Todas combinacionais.
+; MODE1/MODE0 chegam aos pinos livres 11/13 (reserva/diagnostico); o pino
+; 12 da GAL22V10 e GND fixo e nao entra na matriz. Quem
+; decodifica o modo e a GAL B (U22), que entrega TOP_EN/U2_*/U12_* prontos.
+; Y3A = /Y3N (acesso da CPU ao topo $9800-$9FFF).
+
+A11_64 = /(Y1N * Y3N)
+A12_64 = /(Y2N * Y3N)
+CS2_64 = /(TOPEN * /Y3N)
+WE64N  = WEDN + (TOPEN * /Y3N)
+CS16N  = /U2EN
+WE16N  = WEDN + /(U2CPU * /Y3N)
+G245N  = /(U2CPU * /Y3N)
+DIR245 = /WEN
+CS12N  = /U12EN
+WE12N  = WEDN + /(U12CPU * /Y3N)
+
+DESCRIPTION
+VRAM2 3 opcoes, U3 GAL de controle A. A11/A12 do 6264 reconstruidos de
+/Y1,/Y2,/Y3 como na base. Com TOP_EN=1, acesso da CPU ao topo desabilita o
+6264 (CS2_64=0, /WE64 bloqueado). /CS16 segue U2_EN (varredura atributo ou
+fonte em U2, ou CPU mirando U2); /WE16 e /G245 so em escrita/leitura da CPU
+no topo mirando U2. Idem /CS12 e /WE12 para o terceiro chip U12; o /G do
+segundo 245 sai da GAL B (G245BN). DIR245 comum aos dois 245 = /WE
+(leitura AT/FIO->D', escrita D'->AT/FIO). Ver ESQUEMATICO-3OPCOES.md.
