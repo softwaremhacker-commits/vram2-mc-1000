@@ -156,6 +156,15 @@ R301–R304 (R305–R308 DNP, único DNP da placa).
   atrasos RC reais.
 - Conferir suporte a ATF22V10/GAL22V10 no Xgpro do XGecu T48 e o reset
   de power-up dos registradores das GALs.
+- Publicação 4 camadas em 26/12/2026: GitHub commit
+  `74a1741b21b98b926018624d27e7ebbb22bc8c52` (62 arquivos, leitura de
+  volta 0 divergências; registro em
+  `hardware/fonte-3opcoes/INTEGRACAO.md`) e Dropbox
+  `Doc/MC-1000/VRAM2/` com `VRAM2.zip` novo (83 arquivos) e
+  README/PROJETO/MANUAL soltos atualizados. Pendentes de aprovação
+  no conector: leitura de volta do Dropbox por download (SHA-256) e
+  remoção dos ZIPs antigos da v2 (`vram2-documentos.zip`,
+  `vram2-hardware.zip`) — não usar os antigos.
 - Fabricação e compra só com aprovação expressa.
 
 Preparado por Marcelo Coelho Silva.

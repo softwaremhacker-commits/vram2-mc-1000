@@ -123,9 +123,29 @@ Gerbers de 4 camadas gerados (`gerbers/`: F_Cu, In1_Cu, In2_Cu, B_Cu, máscaras,
 fechado. Nada comprado ou fabricado; fabricação só com aprovação
 expressa, após conferências no exemplar.
 
-Publicação desta atualização (GitHub `vram2-mc-1000` e Dropbox
-`Doc/MC-1000/VRAM2/`, com leitura de volta): registro de commit,
-arquivos e hashes acrescentado após a conferência, em commit
-seguinte, como na integração anterior.
+Publicação desta atualização, em 26/12/2026:
+
+- **GitHub** `softwaremhacker-commits/vram2-mc-1000`: commit
+  `74a1741b21b98b926018624d27e7ebbb22bc8c52` em `main`
+  (https://github.com/softwaremhacker-commits/vram2-mc-1000/commit/74a1741b21b98b926018624d27e7ebbb22bc8c52),
+  62 arquivos (16.026.077 B): 5 documentos atualizados (README, PROJETO, ESTADO-E-DECISOES, MANUAL-MONTAGEM-3OPCOES e este INTEGRACAO) e 56 novos em `layout-4camadas/` (placa final,
+  relatório, 19 scripts, DRC/netlist, 3 logs essenciais, Gerbers,
+  BOMs, pick-and-place e renders). Fora, declaradamente:
+  `__pycache__`, logs de rodada, intermediários KiCad e o duplicado
+  `vram2-3op.kicad_pcb` (idêntico ao `melhor-estado-4camadas.kicad_pcb`,
+  md5 `2a1d3cf36971e50908abebe7656ca782`); rascunhos de integração e
+  inventário de publicação foram removidos após a integração, sem
+  subir. Leitura de volta: árvore com 173 arquivos (117 + 56 novos),
+  tamanhos e SHA dos 62 conferidos contra o local, 0 divergências.
+  Este registro foi acrescentado em commit seguinte.
+- **Dropbox** `Doc/MC-1000/VRAM2/`: `VRAM2.zip` substituído (83
+  arquivos: 12 `.md` da raiz, INTEGRACAO, `logica-v3/` e
+  `layout-4camadas/` publicado) e soltos `README.md`, `PROJETO.md` e
+  `MANUAL-MONTAGEM-3OPCOES.md` substituídos, tamanhos conferidos na
+  resposta do envio. Leitura de volta por download (SHA-256) e
+  remoção dos dois ZIPs antigos da v2 (`vram2-documentos.zip`,
+  `vram2-hardware.zip`) ficaram pendentes de aprovação no conector —
+  executar na próxima aprovação; até lá os ZIPs antigos seguem na
+  pasta e não devem ser usados (são da v2, superada).
 
 Preparado por Marcelo Coelho Silva.
