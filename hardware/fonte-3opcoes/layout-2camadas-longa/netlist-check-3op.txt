@@ -1,0 +1,5 @@
+pinos conferidos: 837
+divergencias: 0
+
+DRC counts: {'silk_overlap': 175, 'silk_over_copper': 55, 'lib_footprint_issues': 160, 'courtyards_overlap': 92, 'unconnected_items': 170}
+redes nao conectadas: ['A11_64', 'AG80', 'AG_C', 'ALPHA', 'ALPHA_80_1', 'AS80', 'AS_SRC', 'AT0', 'AT1', 'AT3', 'AT4', 'AT5', 'AT6', 'AT7', 'ATB0', 'ATB1', 'ATB2', 'ATB3', 'ATB4', 'ATB5', 'ATB6', 'ATB7', 'ATTR_EFF', 'ATTR_EN', 'ATTR_Q', 'Ap1', 'Ap10', 'Ap2', 'Ap3', 'Ap4', 'Ap7', 'Ap9', 'BLANK', 'CLK161', 'CLK574', 'CS2_64', 'CSS80', 'CSS_C', 'DA0', 'DDc0', 'DDm4', 'DDm5', 'DIR245', 'Dp0', 'Dp1', 'Dp2', 'Dp3', 'Dp5', 'Dp6', 'EXEC', 'FA10', 'FA7', 'FIO0', 'FIO2', 'FIO3', 'FIO5', 'FIO6', 'FIO7', 'FMT8', 'FONT0', 'FONT2', 'FONT4', 'FONT5', 'FONT7', 'FONT_ADDR_U2', 'FONT_SEL', 'FONT_SEL_RAW', 'GND', 'IE80', 'INV_MAE', 'INV_NF', 'LIN0', 'LIN1', 'LIN2', 'LIN3', 'MAP_Q', 'MODE0', 'MODE1', 'MODE_OR', 'PG1', 'PG1_Q', 'PRE1', 'PRE3', 'REGION', 'U12_EN', 'UA10', 'UA3', 'UA5', 'UA6', 'UA7', 'UA9', 'Y3A', 'nAG80', 'nAS_SRC', 'nATB6', 'nATB7', 'nATTR_EFF', 'nCS_U2', 'nFONT_FMT8', 'nFS', 'nG_DD', 'nHS', 'nMS', 'nWE_D', 'nY0', 'nY1', 'nY2', 'nY3']

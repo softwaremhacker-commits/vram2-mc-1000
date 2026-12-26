@@ -1,0 +1,25 @@
+VRAM2 v3 particao 4+2+2 alocacao (b) - simulacao logica (sim_3op.py)
+Preparado por Marcelo Coelho Silva.
+
+- GAL B (U22) entradas x especificacao: 2048 casos
+- GAL B A9_NF/A10_NF (casos relevantes): 1472 casos
+- GAL A (U3) entradas x especificacao: 128 casos
+- sistema modos x regiao x acao: 3072 casos
+- atributo grafico DA 0-6143 (plano 512B ciclico): 6144 casos
+- fonte no U2 $9000-$97FF (offset FA): 2048 casos
+- FONT_SEL modos x celula x regiao: 4096 casos
+- FA formato x linha x codigo8: 8192 casos
+- cobertura fonte 256x8: 1 casos
+- cobertura fonte 128x12: 1 casos
+- celula FONT_SEL/branco/INV: 65536 casos
+- sequencia magica bytes de comando: 256 casos
+- sequencia magica fora da regiao: 1 casos
+- contador linha fileira 0-11: 1 casos
+- contador linha clear /FS: 1 casos
+- contador preset centralizacao 1110: 1 casos
+- netlist componentes: 160 casos
+- netlist redes: 210 casos
+- TOTAL: 93368 casos, 0 falhas
+
+0 falhas: particao 4+2+2 (U1 /Y0+/Y1, U2 /Y2, U12 /Y3), sem dois drivers em D'/AT/FIO/FONT (DDc tem o mux como unico driver), alvo unico da CPU por regiao, codigo (U1) + atributo (U12) + fonte (U2) em paralelo sem fases, FA 256x8=2048 e 128x12=1536 exatos em todos os modos, atributo grafico ciclico de 512 B com tela de 6 KiB, FONT_SEL com mascara /Y2, branco linha>=8, INV, sequencia magica e contador de linha (modelo com a premissa de fase do RP declarada).
+Fora do modelo (osciloscopio): instante de amostragem de DD pelo MC6847, fase real RP/HS do contador, DA0//MS na primeira celula, atrasos RC reais.

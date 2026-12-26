@@ -1,0 +1,40 @@
+GAL22V10
+VRAM2-3OP U4 GAL estado registrada (sequencia magica + FONT_Q/MAP_Q)
+WEN REGIN D7 D6 D5 D4 D3 D2 D1 D0 GND GND
+GND S0 S1 ATTR_Q PG0_Q PG1_Q FONT_Q MAP_Q REGION P0 EXEC VCC
+
+; Clock = pino 1 = /WE (borda de subida = fim da escrita na janela).
+; Pino 11 = /OE aterrado, pino 12 = GND fixo. Pinos 14-20 registrados,
+; 21-23 combinacionais de depuracao.
+; Pinos: 1=/WE 2=REGION_IN 3=D'7 4=D'6 5=D'5 6=D'4 7=D'3 8=D'2 9=D'1
+;        10=D'0 11=GND(/OE) 12=GND 13=GND 14=S0 15=S1 16=ATTR_Q
+;        17=PG0_Q 18=PG1_Q 19=FONT_Q 20=MAP_Q 21=REGION 22=P0 23=EXEC
+;        24=VCC.
+; REGION_IN = /Y3 AND A'10 AND A'9, calculado fora da GAL (U28/U29):
+; a GAL registrada so tem 10 entradas livres (2-10 e 13) e a sequencia
+; precisa dos 8 bits de D' mais a regiao; /Y3+A'10+A'9 nao cabiam junto
+; com D'1 (pino 12 e GND fixo, nao e entrada). FONT_Q/MAP_Q ocupam pinos
+; antes de depuracao.
+; Padroes: P1 = D7*D5*D2*D0 ($A5), P0 = /D7*/D5*/D0 (bits 7/5/0 = 0;
+; bits 2 e 1 livres no comando: bit2=MAP_Q, bit1=FONT_Q).
+
+REGION = REGIN
+P0     = /D7 * /D5 * /D0
+EXEC   = S1 * S0 * P0 * REGION
+
+S0     := D7 * D5 * D2 * D0 * REGION
+S1     := REGION * ((/S1 * S0 * P0) + (S1 * /S0 * D7 * D5 * D2 * D0))
+ATTR_Q := (EXEC * D6) + (/EXEC * ATTR_Q)
+PG1_Q  := (EXEC * D4) + (/EXEC * PG1_Q)
+PG0_Q  := (EXEC * D3) + (/EXEC * PG0_Q)
+MAP_Q  := (EXEC * D2) + (/EXEC * MAP_Q)
+FONT_Q := (EXEC * D1) + (/EXEC * FONT_Q)
+
+DESCRIPTION
+VRAM2 3 opcoes, U4 GAL de estado: sequencia magica $A5,$5A,$A5,comando
+escritos em $9E00-$9FFF (recomendado $9FFF) com a janela ligada. Byte de
+comando: bit6=ATTR_Q, bit4=PG1_Q, bit3=PG0_Q, bit2=MAP_Q, bit1=FONT_Q,
+bits 7/5/0=0. Ex.: atributo+fonte pagina 0 = $42; fonte+mapa (opcao 3)
+= $06; atributo+fonte+mapa = $46; desligar tudo = $00. Registradores
+nascem em 0 no power-up (conferir datasheet do fabricante).
+Ver ESQUEMATICO-3OPCOES.md secao 4.

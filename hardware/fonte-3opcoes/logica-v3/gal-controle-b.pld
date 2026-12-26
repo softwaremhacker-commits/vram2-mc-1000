@@ -1,0 +1,42 @@
+GAL22V10
+VRAM2-3OP v3 U22 GAL controle B combinacional (modo/enables/fonte paralela)
+MODE0 MODE1 ATTREN FONTEN FONTRAW Y3N Y2N PG0 PG1 AP9 AP10 GND
+NC13 FONTSEL FONTADDR NC16 U12EN A9NF A10NF NC20 ATTREFF NC22 NC23 VCC
+
+; Pinos: 1=MODE0 2=MODE1 3=ATTR_EN 4=FONT_EN 5=FONT_SEL_RAW 6=/Y3
+;        7=/Y2 8=PG0 9=PG1 10=A'9 11=A'10 12=GND 13=reserva aterrado
+;        14=FONT_SEL 15=FONT_ADDR_U2 16=reserva 17=U12_EN 18=A9_NF
+;        19=A10_NF 20=reserva 21=ATTR_EFF 22/23=reserva 24=VCC.
+; Todas combinacionais, equacoes so em entradas primarias (sem feedback);
+; pinos 16/20/22/23 saidas reserva sempre 0, sem ligacao na placa.
+; Definicoes (ver ESQUEMATICO-3OPCOES.md):
+;   FONT_EFF = FONTEN*(MODE0+MODE1)        ; modo 00 ignora FONT_EN
+;   ATTR_EFF = ATTREN*(MODE1+/MODE0+/FONTEN) ; modo 01 c/ fonte: fonte vence
+;   FONT_ADDR_U2 = FONT_EFF*Y2N*Y3N: U2 endereca a fonte (FA) fora de
+;     /Y2 (tela/CPU tem prioridade no chip) e fora de /Y3 (CPU no topo);
+;     selecao estatica durante a varredura de texto, sem fases.
+;   FONT_SEL = FONT_SEL_RAW*Y2N: celula alfa-externa com codigo em /Y2
+;     nao seleciona a fonte (codigo e fonte estariam no mesmo chip U2).
+;   U12_EN = ATTR_EFF + /Y3 ativo (varredura atributo ou CPU no topo).
+;   A9NF/A10NF = endereco alto do U12: CPU no topo -> A'9/A'10; modo 10
+;     com atributo -> 1/1 (plano unico $9E00-$9FFF); demais -> PG0/PG1.
+
+FONTSEL  = FONTRAW * Y2N
+FONTADDR = FONTEN * (MODE0 + MODE1) * Y2N * Y3N
+U12EN    = ATTREN * (MODE1 + /MODE0 + /FONTEN) + /Y3N
+A9NF     = /Y3N * AP9 + Y3N * MODE1 * /MODE0 * ATTREN + Y3N * PG0 * (/MODE1 + MODE0)
+A10NF    = /Y3N * AP10 + Y3N * MODE1 * /MODE0 * ATTREN + Y3N * PG1 * (/MODE1 + MODE0)
+ATTREFF  = ATTREN * (MODE1 + /MODE0 + /FONTEN)
+NC16    = MODE0 * /MODE0
+NC20    = MODE0 * /MODE0
+NC22    = MODE0 * /MODE0
+NC23    = MODE0 * /MODE0
+
+DESCRIPTION
+VRAM2 3 opcoes v3, U22 GAL de controle B. Alocacao (b): fonte externa no
+U2 ($9000-$97FF, area livre em modo texto) lida em paralelo com o codigo
+(U1) e o atributo (extensao U12), sem duas fases nem PHASE_EFF. Modos:
+00 base so atributo, 01 um-ou-outro (semantica mantida), 10 atributo de
+plano unico + fonte cheia, 11 completo (4 planos + fonte). MAP_Q e
+TOP_EN extintos: topo sempre extensao, fonte carregada como RAM comum
+em $9000-$97FF. Ver ESQUEMATICO-3OPCOES.md.
