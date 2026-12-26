@@ -1,0 +1,80 @@
+Value,Footprint,Qty,References,DNP,Description
+0R FONT de FIO (U2 fonte),Resistor_SMD:R_0805_2012Metric,8,R211 R212 R213 R214 R215 R216 R217 R218,,FONT=FIO sempre (v3 alocacao b); R201-R208 da v2 eliminados
+0R preset161=0,Resistor_SMD:R_0805_2012Metric,4,R301 R302 R303 R304,,Preset do contador de linha = 0000 (padrao)
+0R preset161=1 (DNP),Resistor_SMD:R_0805_2012Metric,4,R305 R306 R307 R308,DNP,Alternativa de preset por populacao; nunca junto com R301-R304 do mesmo bit
+1.3k,Resistor_SMD:R_0805_2012Metric,2,R7 R14,,
+1.5k,Resistor_SMD:R_0805_2012Metric,1,R5,,
+100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,29,C1 C2 C3 C4 C5 C6 C7 C8 C9 C10 C21 C22 C23 C24 C25 C26 C27 C31 C32 C33 C34 C35 C36 C37 C38 C39 C40 C41 C42,,
+100nF soquete MC6847,Capacitor_SMD:C_0805_2012Metric,1,C12,,
+100pF,Capacitor_SMD:C_0805_2012Metric,5,C13 C14 C15 C17 C18,,
+10k,Resistor_SMD:R_0805_2012Metric,8,R1 R2 R3 R4 R9 R10 R11 R15,,
+10k pull-down AT,Resistor_SMD:R_0805_2012Metric,8,R411 R412 R413 R414 R415 R416 R417 R418,,
+10k pull-down FONT,Resistor_SMD:R_0805_2012Metric,8,R401 R402 R403 R404 R405 R406 R407 R408,,
+10uF radial J1,Capacitor_THT:CP_Radial_D5.0mm_P2.50mm,1,C11,,
+10uF radial MC6847,Capacitor_THT:CP_Radial_D5.0mm_P2.50mm,1,C16,,
+1k,Resistor_SMD:R_0805_2012Metric,2,R8 R12,,
+2.2k,Resistor_SMD:R_0805_2012Metric,2,R6 R13,,
+6116 SRAM 2KiB extensao atributo (soquete),Package_DIP:DIP-24_W15.24mm_Socket,1,U12,,"Extensao $9800-$9FFF (/Y3), nao lido pelo MC6847; atributo 4x512B, endereco Ap0-8+A9_NF/A10_NF direto, sem mux"
+6116 SRAM 2KiB tela/fonte (soquete),Package_DIP:DIP-24_W15.24mm_Socket,1,U2,,"Tela $9000-$97FF (/Y2, I/O via 245 U21 p/ Dp) e fonte externa $9000-$97FF (I/O FIO->FONT); endereco UA via mux U13-U15 (Ap x FA); /OE=/WE"
+"6264 SRAM metade 4KiB tela (soquete DIP28, A12=GND)",Package_DIP:DIP-28_W15.24mm_Socket,1,U1,,"Fornece 4 KiB $8000-$8FFF (/Y0+/Y1); A12 fixo 0, outra metade inacessivel"
+74HCT00 NAND SOIC,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,1,U32,,"nG_DD=/G mux DD (branco), mascara INV, + 2 reservas (v3)"
+74HCT00 NAND inversoes SOIC,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,1,U25,,Inversoes p/ selecao FONT_SEL
+74HCT08 AND SOIC,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,4,U26 U27 U29 U31,,Celula alfanumerica externa
+74HCT14 Schmitt atrasos nMS/clock161 SOIC,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,1,U23,,CLK161 = NOT /HS (borda de subida no fim da linha ativa)
+74HCT14 Schmitt atrasos nWE/DA0 SOIC,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,1,U9,,DA0_D150 ~150ns e DA0_D240 ~240ns apos a fronteira da celula
+74HCT157 mux SOIC,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,6,U13 U14 U15 U16 U17 U30,,Endereco U2 A0-3: tela Ap x fonte codigo
+74HCT157 mux modo SOIC,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,2,U5 U6,,
+74HCT161 contador linha SOIC,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,1,U11,,"/CLR=/FS assincrono, /LOAD=RP sincrono, preset PRE3-0=0000 (R301-308)"
+74HCT245 acesso CPU U12 atributo SOIC,Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm,1,U7,,
+74HCT245 tela/CPU U2 SOIC,Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm,1,U21,,Sempre populado; isola FIO de Dp durante a leitura da fonte
+74HCT32 OR SOIC,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,1,U24,,"CLK574, ALPHA, MODE_OR + reserva (v3)"
+74HCT574 latch atributo SOIC,Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm,1,U8,,"Sempre populado; Q=ATB direto, sem 0R direto/latch"
+74HCT86 XOR captura SOIC,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,1,U10,,CLK_DA pulso captura; v3 sem fases: 2 gates reserva
+74HCT86 XOR janela nMS SOIC,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,1,U28,,MS_PULSE captura pos-concessao; Y3A=NOT /Y3; 2 gates reserva (v3 sem fases)
+AG_C,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP3,,
+AS 1-2 porta80 2-3 Dp7,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,JP4,,
+AT7,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP9,,
+ATF22V10C GAL controle A (soquete DIP24 estreito),Package_DIP:DIP-24_W7.62mm_Socket,1,U3,,"gal-controle-a.pld/.jed v3; entradas 8-11,13 reserva aterradas; saidas 15,20 reserva sempre 0, sem ligacao"
+ATF22V10C GAL controle B (soquete DIP24 estreito),Package_DIP:DIP-24_W7.62mm_Socket,1,U22,,"gal-controle-b.pld/.jed v3; entrada 13 reserva aterrada; saidas 16,20,22,23 reserva sempre 0, sem ligacao"
+ATF22V10C GAL estado (soquete DIP24 estreito),Package_DIP:DIP-24_W7.62mm_Socket,1,U4,,"gal-estado.pld/.jed; REGION_IN discreto (U28/U29), FONT_Q/MAP_Q pinos 19/20"
+ATTR_EN,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP7,,
+ATTR_EN 1-2 ON 2-3 AUTO,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,JP1,,
+BLANK,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP29,,
+CLK,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP11,,
+CLK161,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP23,,
+CLK574,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP6,,
+DA0,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP1,,
+DDc0,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP21,,
+EXEC,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP26,,
+FMT8,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP28,,
+FMT8 shunt=256 sem=128x12,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,1,JP8,,"Formato fonte: shunt=256x8, sem=128x12, todos os modos (pull-down R15)"
+FONT0,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP22,,
+FONT_ADDR_U2,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP17,,
+FONT_EN,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP15,,
+FONT_EN 1-2 ON 2-3 AUTO,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,JP7,,Sem shunt = fonte desligada (pull-down R9)
+FONT_SEL,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP16,,
+FONT_SEL_RAW,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP25,,
+Furo apoio M3 3.2mm,MountingHole:MountingHole_3.2mm_M3,4,H1 H2 H3 H4,,Apoio/espacador (mecanico)
+GND,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP12,,
+INV_MAE,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP14,,
+INV_NF,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP30,,
+LED ATTR_EN (1=K 2=A),LED_SMD:LED_0805_2012Metric,1,D1,,
+LED FONT_EN (1=K 2=A),LED_SMD:LED_0805_2012Metric,1,D2,,
+LIN0,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP18,,
+MAP_Q,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP24,,
+MODE0 shunt=1 sem=0,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,1,JP5,,"Modo: JP6/JP5 00 base, 01 um-ou-outro, 10 plano unico, 11 completo (v3)"
+MODE1 shunt=1 sem=0,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,1,JP6,,
+PG0 1-2 =1 2-3 AUTO,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,JP2,,
+PG1 1-2 =1 2-3 AUTO,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,JP3,,
+Pinos torneados 2x14 (mae U18),Package_DIP:DIP-28_W15.24mm,1,J1,,"Conector da plaquinha, pinos torneados macho na face de baixo"
+Pinos torneados 2x20 (mae MC6847),Package_DIP:DIP-40_W15.24mm,1,J2,,"Interposer lado mae, pinos torneados na face de baixo (pino quadrado proibido)"
+REGION,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP27,,
+RP,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP19,,
+Soquete torneado DIP40 (MC6847),Package_DIP:DIP-40_W15.24mm_Socket,1,J2S,,"Soquete do MC6847 face cima, deslocado +2,54x +2,54y dos pinos torneados"
+U12_EN,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP20,,
+nFS,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP13,,
+nHS,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP2,,
+nMS,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP8,,
+nWE,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP4,,
+nWE64,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP5,,
+nY0,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,1,TP10,,

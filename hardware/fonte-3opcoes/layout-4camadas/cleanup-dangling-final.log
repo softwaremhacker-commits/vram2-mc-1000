@@ -1,0 +1,69 @@
+0 {'unconnected_items': 1, 'track_dangling': 5, 'via_dangling': 1}
+ remove Via Ap10 F.Cu via local(17.563,35.194) dia0.45 -> {'unconnected_items': 1, 'track_dangling': 5} ok
+1 {'unconnected_items': 1, 'track_dangling': 5}
+ remove Track Ap10 In2.Cu seg local(35.662,35.512)->(35.918,35.256) w0.15 -> {'unconnected_items': 1, 'track_dangling': 4, 'via_dangling': 1} ok
+2 {'unconnected_items': 1, 'track_dangling': 4, 'via_dangling': 1}
+swig/python detected a memory leak of type 'VECTOR2< int > *', no destructor found.
+Traceback (most recent call last):
+  File "/tmp/vram2work/clean.py", line 25, in <module>
+    if math.hypot(pcbnew.ToMM(p.x)-kx,pcbnew.ToMM(p.y)-ky)<0.01:
+                              ^^^
+AttributeError: 'SwigPyObject' object has no attribute 'x'
+swig/python detected a memory leak of type 'VECTOR2< int > *', no destructor found.
+0 {'unconnected_items': 1, 'track_dangling': 4, 'via_dangling': 1}
+ remove Via Ap10 F.Cu via local(35.918,35.256) dia0.45 -> {'unconnected_items': 1, 'track_dangling': 5} ok
+1 {'unconnected_items': 1, 'track_dangling': 5}
+Traceback (most recent call last):
+  File "/tmp/vram2work/clean.py", line 30, in <module>
+    pts=[(pcbnew.ToMM(a.x),pcbnew.ToMM(a.y)),(pcbnew.ToMM(bb.x),pcbnew.ToMM(bb.y))]
+                      ^^^
+AttributeError: 'SwigPyObject' object has no attribute 'x'
+antes {'unconnected_items': 1, 'track_dangling': 5}
+antes {'unconnected_items': 1, 'track_dangling': 5}
+remove Track Ap10 B.Cu seg local(35.918,37.227)->(35.918,35.256) w0.15 -> {'unconnected_items': 1, 'track_dangling': 5} ok
+antes {'unconnected_items': 1, 'track_dangling': 5}
+remove Track Ap10 B.Cu seg local(35.615,37.530)->(35.918,37.227) w0.15 -> {'unconnected_items': 1, 'track_dangling': 5} ok
+antes {'unconnected_items': 1, 'track_dangling': 5}
+remove Track Ap10 B.Cu seg local(35.292,40.000)->(35.615,39.677) w0.15 -> {'unconnected_items': 2, 'track_dangling': 6} ROLLBACK
+antes {'unconnected_items': 1, 'track_dangling': 5}
+remove Track nFS In2.Cu seg local(30.309,43.512)->(23.726,50.096) w0.15 -> {'unconnected_items': 1, 'track_dangling': 5} ok
+antes {'unconnected_items': 1, 'track_dangling': 5}
+remove Track nFS In2.Cu seg local(23.726,50.096)->(14.730,50.096) w0.15 -> {'unconnected_items': 1, 'track_dangling': 5} ok
+antes {'unconnected_items': 1, 'track_dangling': 5}
+remove Track nFS In2.Cu seg local(14.730,50.096)->(13.355,51.471) w0.15 -> {'unconnected_items': 1, 'track_dangling': 5} ok
+antes {'unconnected_items': 1, 'track_dangling': 5}
+remove Track nFS In2.Cu seg local(13.355,51.471)->(-1.142,51.471) w0.15 -> {'unconnected_items': 1, 'track_dangling': 4} ok
+antes {'unconnected_items': 1, 'track_dangling': 4}
+remove Track nFS In2.Cu seg local(59.006,20.423)->(39.610,20.423) w0.15 -> {'unconnected_items': 2, 'track_dangling': 5} ROLLBACK
+antes {'unconnected_items': 1, 'track_dangling': 4}
+remove Track nFS B.Cu seg local(14.075,-5.575)->(14.075,-5.900) w0.15 -> {'unconnected_items': 1, 'track_dangling': 3} ok
+antes {'unconnected_items': 1, 'track_dangling': 3}
+remove Track AT1 B.Cu seg local(31.250,29.300)->(31.250,29.250) w0.15 -> {'unconnected_items': 1, 'track_dangling': 2} ok
+antes {'unconnected_items': 1, 'track_dangling': 2}
+SEM PROGRESSO forbidden= [('Track', 'Ap10', 'B.Cu', 50.615, 72.323), ('Track', 'nFS', 'In2.Cu', 54.61, 91.577)]
+antes {'unconnected_items': 1, 'track_dangling': 2}
+remove Track Ap10 B.Cu seg local(35.615,39.677)->(35.615,37.530) w0.15 -> {'unconnected_items': 1, 'track_dangling': 2} ok
+antes {'unconnected_items': 1, 'track_dangling': 2}
+remove Track Ap10 B.Cu seg local(35.292,40.000)->(35.615,39.677) w0.15 -> {'unconnected_items': 1, 'track_dangling': 2} ok
+antes {'unconnected_items': 1, 'track_dangling': 2}
+remove Track Ap10 B.Cu seg local(35.292,46.462)->(35.292,40.000) w0.15 -> {'unconnected_items': 1, 'track_dangling': 2} ok
+antes {'unconnected_items': 1, 'track_dangling': 2}
+remove Track Ap10 B.Cu seg local(35.358,46.528)->(35.292,46.462) w0.15 -> {'unconnected_items': 1, 'track_dangling': 1} ok
+antes {'unconnected_items': 1, 'track_dangling': 1}
+remove Track nFS In2.Cu seg local(39.610,20.423)->(38.336,21.697) w0.15 -> {'unconnected_items': 1, 'track_dangling': 1} ok
+antes {'unconnected_items': 1, 'track_dangling': 1}
+remove Track nFS In2.Cu seg local(59.006,20.423)->(39.610,20.423) w0.15 -> {'unconnected_items': 1, 'track_dangling': 1} ok
+antes {'unconnected_items': 1, 'track_dangling': 1}
+remove Track nFS In2.Cu seg local(59.288,20.141)->(59.006,20.423) w0.15 -> {'unconnected_items': 1, 'via_dangling': 1} ok
+antes {'unconnected_items': 1, 'via_dangling': 1}
+remove Via nFS F.Cu via local(59.288,20.141) dia0.45 -> {'unconnected_items': 1, 'track_dangling': 1} ok
+antes {'unconnected_items': 1, 'track_dangling': 1}
+remove Track nFS F.Cu seg local(59.288,20.141)->(59.253,20.176) w0.15 -> {'unconnected_items': 1, 'track_dangling': 1} ok
+antes {'unconnected_items': 1, 'track_dangling': 1}
+remove Track nFS F.Cu seg local(59.253,20.176)->(56.540,20.176) w0.15 -> {'unconnected_items': 1, 'track_dangling': 1} ok
+antes {'unconnected_items': 1, 'track_dangling': 1}
+remove Track nFS F.Cu seg local(56.540,20.176)->(54.344,17.980) w0.15 -> {'unconnected_items': 1, 'track_dangling': 1} ok
+antes {'unconnected_items': 1, 'track_dangling': 1}
+remove Track nFS F.Cu seg local(53.340,17.980)->(54.344,17.980) w0.15 -> {'unconnected_items': 1} ok
+antes {'unconnected_items': 1}
+DANGLING ZERO

@@ -1,0 +1,23 @@
+zonas preenchidas e PCB salva
+netlist: 837 pinos conferidos, 0 divergencias
+J1 p1 (0.0, 0.0) p14 (33.02, 0.0) p15 (33.02, 15.24) p28 (0.0, 15.24)
+J2 p1 (43.18, 0.2) p20 (91.44, 0.2) p21 (91.44, 15.44) p40 (43.18, 15.44)
+J2S p1 (45.72, 2.74) p20 (93.98, 2.74) p21 (93.98, 17.98) p40 (45.72, 17.98)
+deslocamento soquete-torneados: 2.54 2.54
+trilhas=5326 vias=716 larguras=[0.15, 0.2, 0.25, 0.3, 0.5]
+trilhas por camada: {'F.Cu': 1444, 'In2.Cu': 1899, 'B.Cu': 1983}
+vias por rede (top): [('GND', 228), ('nFS', 12), ('Ap10', 10), ('+5V', 10), ('ATTR_EFF', 9)]
+  Y: 1 segmentos, 3.59 mm total
+  PHIA: 1 segmentos, 3.59 mm total
+  PHIB: 1 segmentos, 3.59 mm total
+  CHB: 1 segmentos, 3.59 mm total
+  RP: 36 segmentos, 183.53 mm total
+  CLK: 36 segmentos, 115.65 mm total
+  DA0: 43 segmentos, 116.10 mm total
+  DDm0: 4 segmentos, 12.03 mm total
+  DDc0: 30 segmentos, 47.00 mm total
+  DDm7: 20 segmentos, 28.40 mm total
+  DDc7: 14 segmentos, 31.38 mm total
+unconnected items: 0
+DRC ok= True counts= {'silk_overlap': 175, 'silk_over_copper': 55, 'lib_footprint_issues': 160, 'courtyards_overlap': 95}
+redes nao conectadas: []

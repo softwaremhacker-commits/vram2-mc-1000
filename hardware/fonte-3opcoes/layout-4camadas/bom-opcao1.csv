@@ -1,0 +1,161 @@
+Ref,Value,Footprint,Populado,Descricao
+C1,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,
+C2,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,
+C3,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,
+C4,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,
+C5,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,
+C6,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,
+C7,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,
+C8,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,
+C9,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,
+C10,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,
+C11,10uF radial J1,Capacitor_THT:CP_Radial_D5.0mm_P2.50mm,SIM,
+C12,100nF soquete MC6847,Capacitor_SMD:C_0805_2012Metric,SIM,
+C13,100pF,Capacitor_SMD:C_0805_2012Metric,SIM,
+C14,100pF,Capacitor_SMD:C_0805_2012Metric,SIM,
+C15,100pF,Capacitor_SMD:C_0805_2012Metric,SIM,
+C16,10uF radial MC6847,Capacitor_THT:CP_Radial_D5.0mm_P2.50mm,SIM,
+C17,100pF,Capacitor_SMD:C_0805_2012Metric,SIM,
+C18,100pF,Capacitor_SMD:C_0805_2012Metric,SIM,
+C21,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,Desacoplamento U11
+C22,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,Desacoplamento U12
+C23,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,Desacoplamento U13
+C24,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,Desacoplamento U14
+C25,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,Desacoplamento U15
+C26,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,Desacoplamento U16
+C27,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,Desacoplamento U17
+C31,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,Desacoplamento U21
+C32,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,Desacoplamento U22
+C33,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,Desacoplamento U23
+C34,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,Desacoplamento U24
+C35,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,Desacoplamento U25
+C36,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,Desacoplamento U26
+C37,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,Desacoplamento U27
+C38,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,Desacoplamento U28
+C39,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,Desacoplamento U29
+C40,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,Desacoplamento U30 (v2)
+C41,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,Desacoplamento U31 (v2)
+C42,100nF desacoplamento,Capacitor_SMD:C_0805_2012Metric,SIM,Desacoplamento U32 (v2)
+D1,LED ATTR_EN (1=K 2=A),LED_SMD:LED_0805_2012Metric,SIM,
+D2,LED FONT_EN (1=K 2=A),LED_SMD:LED_0805_2012Metric,SIM,
+H1,Furo apoio M3 3.2mm,MountingHole:MountingHole_3.2mm_M3,SIM,Apoio/espacador (mecanico)
+H2,Furo apoio M3 3.2mm,MountingHole:MountingHole_3.2mm_M3,SIM,Apoio/espacador (mecanico)
+H3,Furo apoio M3 3.2mm,MountingHole:MountingHole_3.2mm_M3,SIM,Apoio/espacador (mecanico)
+H4,Furo apoio M3 3.2mm,MountingHole:MountingHole_3.2mm_M3,SIM,Apoio/espacador (mecanico)
+J1,Pinos torneados 2x14 (mae U18),Package_DIP:DIP-28_W15.24mm,SIM,"Conector da plaquinha, pinos torneados macho na face de baixo"
+J2,Pinos torneados 2x20 (mae MC6847),Package_DIP:DIP-40_W15.24mm,SIM,"Interposer lado mae, pinos torneados na face de baixo (pino quadrado proibido)"
+J2S,Soquete torneado DIP40 (MC6847),Package_DIP:DIP-40_W15.24mm_Socket,SIM,"Soquete do MC6847 face cima, deslocado +2,54x +2,54y dos pinos torneados"
+JP1,ATTR_EN 1-2 ON 2-3 AUTO,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,SIM,
+JP2,PG0 1-2 =1 2-3 AUTO,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,SIM,
+JP3,PG1 1-2 =1 2-3 AUTO,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,SIM,
+JP4,AS 1-2 porta80 2-3 Dp7,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,SIM,
+JP5,MODE0 shunt=1 sem=0,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,SIM,"Modo: JP6/JP5 00 base, 01 um-ou-outro, 10 plano unico, 11 completo (v3)"
+JP6,MODE1 shunt=1 sem=0,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,SIM,
+JP7,FONT_EN 1-2 ON 2-3 AUTO,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,SIM,Sem shunt = fonte desligada (pull-down R9)
+JP8,FMT8 shunt=256 sem=128x12,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,SIM,"Formato fonte: shunt=256x8, sem=128x12, todos os modos (pull-down R15)"
+R1,10k,Resistor_SMD:R_0805_2012Metric,SIM,
+R2,10k,Resistor_SMD:R_0805_2012Metric,SIM,
+R3,10k,Resistor_SMD:R_0805_2012Metric,SIM,
+R4,10k,Resistor_SMD:R_0805_2012Metric,SIM,
+R5,1.5k,Resistor_SMD:R_0805_2012Metric,SIM,
+R6,2.2k,Resistor_SMD:R_0805_2012Metric,SIM,
+R7,1.3k,Resistor_SMD:R_0805_2012Metric,SIM,
+R8,1k,Resistor_SMD:R_0805_2012Metric,SIM,
+R9,10k,Resistor_SMD:R_0805_2012Metric,SIM,
+R10,10k,Resistor_SMD:R_0805_2012Metric,SIM,
+R11,10k,Resistor_SMD:R_0805_2012Metric,SIM,
+R12,1k,Resistor_SMD:R_0805_2012Metric,SIM,
+R13,2.2k,Resistor_SMD:R_0805_2012Metric,SIM,
+R14,1.3k,Resistor_SMD:R_0805_2012Metric,SIM,
+R15,10k,Resistor_SMD:R_0805_2012Metric,SIM,
+R211,0R FONT de FIO (U2 fonte),Resistor_SMD:R_0805_2012Metric,SIM,FONT=FIO sempre (v3 alocacao b); R201-R208 da v2 eliminados
+R212,0R FONT de FIO (U2 fonte),Resistor_SMD:R_0805_2012Metric,SIM,FONT=FIO sempre (v3 alocacao b); R201-R208 da v2 eliminados
+R213,0R FONT de FIO (U2 fonte),Resistor_SMD:R_0805_2012Metric,SIM,FONT=FIO sempre (v3 alocacao b); R201-R208 da v2 eliminados
+R214,0R FONT de FIO (U2 fonte),Resistor_SMD:R_0805_2012Metric,SIM,FONT=FIO sempre (v3 alocacao b); R201-R208 da v2 eliminados
+R215,0R FONT de FIO (U2 fonte),Resistor_SMD:R_0805_2012Metric,SIM,FONT=FIO sempre (v3 alocacao b); R201-R208 da v2 eliminados
+R216,0R FONT de FIO (U2 fonte),Resistor_SMD:R_0805_2012Metric,SIM,FONT=FIO sempre (v3 alocacao b); R201-R208 da v2 eliminados
+R217,0R FONT de FIO (U2 fonte),Resistor_SMD:R_0805_2012Metric,SIM,FONT=FIO sempre (v3 alocacao b); R201-R208 da v2 eliminados
+R218,0R FONT de FIO (U2 fonte),Resistor_SMD:R_0805_2012Metric,SIM,FONT=FIO sempre (v3 alocacao b); R201-R208 da v2 eliminados
+R301,0R preset161=0,Resistor_SMD:R_0805_2012Metric,SIM,Preset do contador de linha = 0000 (padrao)
+R302,0R preset161=0,Resistor_SMD:R_0805_2012Metric,SIM,Preset do contador de linha = 0000 (padrao)
+R303,0R preset161=0,Resistor_SMD:R_0805_2012Metric,SIM,Preset do contador de linha = 0000 (padrao)
+R304,0R preset161=0,Resistor_SMD:R_0805_2012Metric,SIM,Preset do contador de linha = 0000 (padrao)
+R305,0R preset161=1 (DNP),Resistor_SMD:R_0805_2012Metric,DNP,Alternativa de preset por populacao; nunca junto com R301-R304 do mesmo bit
+R306,0R preset161=1 (DNP),Resistor_SMD:R_0805_2012Metric,DNP,Alternativa de preset por populacao; nunca junto com R301-R304 do mesmo bit
+R307,0R preset161=1 (DNP),Resistor_SMD:R_0805_2012Metric,DNP,Alternativa de preset por populacao; nunca junto com R301-R304 do mesmo bit
+R308,0R preset161=1 (DNP),Resistor_SMD:R_0805_2012Metric,DNP,Alternativa de preset por populacao; nunca junto com R301-R304 do mesmo bit
+R401,10k pull-down FONT,Resistor_SMD:R_0805_2012Metric,SIM,
+R402,10k pull-down FONT,Resistor_SMD:R_0805_2012Metric,SIM,
+R403,10k pull-down FONT,Resistor_SMD:R_0805_2012Metric,SIM,
+R404,10k pull-down FONT,Resistor_SMD:R_0805_2012Metric,SIM,
+R405,10k pull-down FONT,Resistor_SMD:R_0805_2012Metric,SIM,
+R406,10k pull-down FONT,Resistor_SMD:R_0805_2012Metric,SIM,
+R407,10k pull-down FONT,Resistor_SMD:R_0805_2012Metric,SIM,
+R408,10k pull-down FONT,Resistor_SMD:R_0805_2012Metric,SIM,
+R411,10k pull-down AT,Resistor_SMD:R_0805_2012Metric,SIM,
+R412,10k pull-down AT,Resistor_SMD:R_0805_2012Metric,SIM,
+R413,10k pull-down AT,Resistor_SMD:R_0805_2012Metric,SIM,
+R414,10k pull-down AT,Resistor_SMD:R_0805_2012Metric,SIM,
+R415,10k pull-down AT,Resistor_SMD:R_0805_2012Metric,SIM,
+R416,10k pull-down AT,Resistor_SMD:R_0805_2012Metric,SIM,
+R417,10k pull-down AT,Resistor_SMD:R_0805_2012Metric,SIM,
+R418,10k pull-down AT,Resistor_SMD:R_0805_2012Metric,SIM,
+TP1,DA0,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP2,nHS,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP3,AG_C,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP4,nWE,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP5,nWE64,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP6,CLK574,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP7,ATTR_EN,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP8,nMS,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP9,AT7,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP10,nY0,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP11,CLK,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP12,GND,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP13,nFS,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP14,INV_MAE,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP15,FONT_EN,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP16,FONT_SEL,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP17,FONT_ADDR_U2,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP18,LIN0,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP19,RP,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP20,U12_EN,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP21,DDc0,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP22,FONT0,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP23,CLK161,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP24,MAP_Q,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP25,FONT_SEL_RAW,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP26,EXEC,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP27,REGION,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP28,FMT8,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP29,BLANK,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+TP30,INV_NF,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm,SIM,
+U1,"6264 SRAM metade 4KiB tela (soquete DIP28, A12=GND)",Package_DIP:DIP-28_W15.24mm_Socket,SIM,"Fornece 4 KiB $8000-$8FFF (/Y0+/Y1); A12 fixo 0, outra metade inacessivel"
+U2,6116 SRAM 2KiB tela/fonte (soquete),Package_DIP:DIP-24_W15.24mm_Socket,SIM,"Tela $9000-$97FF (/Y2, I/O via 245 U21 p/ Dp) e fonte externa $9000-$97FF (I/O FIO->FONT); endereco UA via mux U13-U15 (Ap x FA); /OE=/WE"
+U3,ATF22V10C GAL controle A (soquete DIP24 estreito),Package_DIP:DIP-24_W7.62mm_Socket,SIM,"gal-controle-a.pld/.jed v3; entradas 8-11,13 reserva aterradas; saidas 15,20 reserva sempre 0, sem ligacao"
+U4,ATF22V10C GAL estado (soquete DIP24 estreito),Package_DIP:DIP-24_W7.62mm_Socket,SIM,"gal-estado.pld/.jed; REGION_IN discreto (U28/U29), FONT_Q/MAP_Q pinos 19/20"
+U5,74HCT157 mux modo SOIC,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,SIM,
+U6,74HCT157 mux modo SOIC,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,SIM,
+U7,74HCT245 acesso CPU U12 atributo SOIC,Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm,SIM,
+U8,74HCT574 latch atributo SOIC,Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm,SIM,"Sempre populado; Q=ATB direto, sem 0R direto/latch"
+U9,74HCT14 Schmitt atrasos nWE/DA0 SOIC,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,SIM,DA0_D150 ~150ns e DA0_D240 ~240ns apos a fronteira da celula
+U10,74HCT86 XOR captura SOIC,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,SIM,CLK_DA pulso captura; v3 sem fases: 2 gates reserva
+U11,74HCT161 contador linha SOIC,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,SIM,"/CLR=/FS assincrono, /LOAD=RP sincrono, preset PRE3-0=0000 (R301-308)"
+U12,6116 SRAM 2KiB extensao atributo (soquete),Package_DIP:DIP-24_W15.24mm_Socket,SIM,"Extensao $9800-$9FFF (/Y3), nao lido pelo MC6847; atributo 4x512B, endereco Ap0-8+A9_NF/A10_NF direto, sem mux"
+U13,74HCT157 mux SOIC,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,SIM,Endereco U2 A0-3: tela Ap x fonte codigo
+U14,74HCT157 mux SOIC,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,SIM,Endereco U2 A4-7 (B=FA4-7)
+U15,74HCT157 mux SOIC,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,SIM,Endereco U2 A8-10: tela Ap x fonte FA8-10 + reserva
+U16,74HCT157 mux SOIC,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,SIM,Mux DD bits 0-3; /G=nG_DD (branco linhas fora do glifo 256)
+U17,74HCT157 mux SOIC,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,SIM,Mux DD bits 4-7; /G=nG_DD
+U21,74HCT245 tela/CPU U2 SOIC,Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm,SIM,Sempre populado; isola FIO de Dp durante a leitura da fonte
+U22,ATF22V10C GAL controle B (soquete DIP24 estreito),Package_DIP:DIP-24_W7.62mm_Socket,SIM,"gal-controle-b.pld/.jed v3; entrada 13 reserva aterrada; saidas 16,20,22,23 reserva sempre 0, sem ligacao"
+U23,74HCT14 Schmitt atrasos nMS/clock161 SOIC,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,SIM,CLK161 = NOT /HS (borda de subida no fim da linha ativa)
+U24,74HCT32 OR SOIC,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,SIM,"CLK574, ALPHA, MODE_OR + reserva (v3)"
+U25,74HCT00 NAND inversoes SOIC,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,SIM,Inversoes p/ selecao FONT_SEL
+U26,74HCT08 AND SOIC,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,SIM,Celula alfanumerica externa
+U27,74HCT08 AND SOIC,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,SIM,FONT_SEL_RAW = FONT_EFF AND ALPHA; FONT_SEL efetivo na GAL B (mascara /Y2)
+U28,74HCT86 XOR janela nMS SOIC,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,SIM,MS_PULSE captura pos-concessao; Y3A=NOT /Y3; 2 gates reserva (v3 sem fases)
+U29,74HCT08 AND SOIC,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,SIM,"REGION_IN; BLANK=FMT8 e linha>=8 (v3, todos os modos) + reserva"
+U30,74HCT157 mux SOIC,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,SIM,v2: FA7-10 formato fonte (JP8); FA0-6=Dp0-6 direto
+U31,74HCT08 AND SOIC,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,SIM,"v3: so INV_NF (256x6/dividida extinta, sem M10/T6) + 3 reservas"
+U32,74HCT00 NAND SOIC,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,SIM,"nG_DD=/G mux DD (branco), mascara INV, + 2 reservas (v3)"

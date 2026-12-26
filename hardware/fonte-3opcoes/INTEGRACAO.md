@@ -109,4 +109,23 @@ obstáculos sob braço/faixa, gênero/passo dos pinos) e das conferências
 de osciloscópio no protótipo (amostragem de DD, fase do contador de
 linha, glitch na fronteira da célula).
 
+## Atualização 26/12/2026 — 4 camadas fechadas e publicação
+
+A decisão pendente acima foi tomada: Marcelo insistiu em 2 camadas
+(26/12/2026, 03:11), a rodada longa da v3 em 2 camadas não fechou
+(170 unconnected) e em 26/12/2026, 07:07 ele decidiu **4 camadas**,
+mesmo contorno em L 108×109 mm e mesma altura. O layout em
+4 camadas **fechou**: layout v3 em **4 camadas fechado: DRC elétrico zero item a item** (clearance, hole_clearance, unconnected, solder_mask_bridge, copper_edge_clearance, track_dangling, via_dangling, via_diameter, annular_width, hole_near_hole e shorting_items — todos 0), netlist 837 pinos/0 divergências, 5.326 trilhas (F.Cu 1.444/In2.Cu 1.899/B.Cu 1.983) e 716 vias (228 GND); não elétricos declarados: silk_overlap 175, silk_over_copper 55, courtyards_overlap 95, lib_footprint_issues 160. Empilhamento: F.Cu sinal / In1.Cu plano GND / In2.Cu sinal / B.Cu sinal, pours GND em F.Cu/B.Cu; sinal 0,15 mm, clearance 0,127 mm, +5V 0,30 mm, copper-edge 0,30 mm; via padrão 0,45×0,20 mm, mínimo real 0,30×0,15 mm com anel 0,075 mm (3 vias). Placa final
+`layout-4camadas/melhor-estado-4camadas.kicad_pcb`
+(= `vram2-3op.kicad_pcb`, md5 `2a1d3cf36971e50908abebe7656ca782`).
+Gerbers de 4 camadas gerados (`gerbers/`: F_Cu, In1_Cu, In2_Cu, B_Cu, máscaras, serigrafias, Edge_Cuts, furação e job), BOM (`bom-3op.csv`, 79 linhas, qty 160, mais `bom-base/opcao1/opcao2/opcao3.csv`) e pick-and-place (`pick-place-3op.csv` 160; topo 87, baixo 73), com renders SVG/PNG e `vram2-3op.pdf`, em `hardware/fonte-3opcoes/layout-4camadas/`. Ressalva pré-fabricação: a última ilha GND (R412-2) foi ligada por via 0,30×0,15 mm ao plano In1.Cu após rip-up/re-rota do Ap5, e essa via encosta na borda do pad (sobreposição ≈0,10 mm) — conferir tenting/máscara e a capacidade do fabricante para drill 0,15 mm/anel 0,075 mm antes de fabricar. As pastas
+`layout-2camadas-longa/` e `layout-final/` ficam como histórico não
+fechado. Nada comprado ou fabricado; fabricação só com aprovação
+expressa, após conferências no exemplar.
+
+Publicação desta atualização (GitHub `vram2-mc-1000` e Dropbox
+`Doc/MC-1000/VRAM2/`, com leitura de volta): registro de commit,
+arquivos e hashes acrescentado após a conferência, em commit
+seguinte, como na integração anterior.
+
 Preparado por Marcelo Coelho Silva.

@@ -10,9 +10,12 @@ incorporar as três opções numa placa só, com a revisão v2 de código de
 8 bits/256 (23h54). Em 26/12/2026, decisão de insistir em 2 camadas
 (03:11) e partição 4+2+2 (03:13), incorporada na **lógica v3** com a
 alocação (b) — atributo na extensão, fonte no segundo chip em modo
-texto. Ver [PROJETO.md](PROJETO.md),
-[MANUAL-MONTAGEM-3OPCOES.md](MANUAL-MONTAGEM-3OPCOES.md). Nada comprado ou fabricado;
-nada publicado desta atualização.
+texto. A rodada longa do layout v3 em 2 camadas não fechou (170
+unconnected) e em 26/12/2026, 07:07 Marcelo decidiu passar o PCB
+para **4 camadas**, mesmo contorno e mesma altura; o layout em
+4 camadas fechou com DRC elétrico zero e Gerbers/BOM/pick-and-place
+gerados. Ver [PROJETO.md](PROJETO.md),
+[MANUAL-MONTAGEM-3OPCOES.md](MANUAL-MONTAGEM-3OPCOES.md). Nada comprado ou fabricado.
 
 Placar, sem maquiagem:
 
@@ -48,13 +51,19 @@ Placar, sem maquiagem:
   sinalização, tratamento na VRAM2 por mux de modo/DD, nenhum tap
   direto com atributo/fonte ativos; altura estimada 16,7 mm com folga
   estimada de ≈6,3 mm, condicional às conferências no exemplar.
-- **Layout v3 em roteamento longo em 2 camadas** (decisão de Marcelo,
-  03:11, recusou 4; trilha 0,15 mm, clearance 0,127 mm, via
-  0,45×0,20 mm): resultado ainda **não conhecido** —
-  não fechou em 2 camadas: melhor estado com 170 unconnected, DRC elétrico zero nos demais itens, netlist 837 pinos/0 divergências, sem Gerbers/BOM finais (detalhe em hardware/fonte-3opcoes/layout-2camadas-longa/LAYOUT-V3-2CAMADAS.md). Histórico: o
-  layout da v2 não fechou (237 unconnected); a v3 é menor
-  (−14 componentes/−27 redes/−70 pinos), o que alivia a densidade, sem
-  garantir fechamento.
+- **Layout v3 em 4 camadas fechado** (decisão de Marcelo,
+  26/12/2026, 07:07, depois de insistir em 2 camadas às 03:11 e de a
+  rodada longa não fechar: 170 unconnected, DRC elétrico zero nos
+  demais itens, netlist 837 pinos/0 divergências, sem Gerbers/BOM
+  finais — `hardware/fonte-3opcoes/layout-2camadas-longa/LAYOUT-V3-2CAMADAS.md`).
+  Mesmo contorno em L 108×109 mm (7.032 mm²), mesma altura (topo
+  estimado 16,7 mm, folga ≈6,3 mm), componentes nas duas faces.
+  Empilhamento: F.Cu sinal / In1.Cu plano GND / In2.Cu sinal / B.Cu sinal, pours GND em F.Cu/B.Cu; sinal 0,15 mm, clearance 0,127 mm, +5V 0,30 mm, copper-edge 0,30 mm; via padrão 0,45×0,20 mm, mínimo real 0,30×0,15 mm com anel 0,075 mm (3 vias). Placar: layout v3 em **4 camadas fechado: DRC elétrico zero item a item** (clearance, hole_clearance, unconnected, solder_mask_bridge, copper_edge_clearance, track_dangling, via_dangling, via_diameter, annular_width, hole_near_hole e shorting_items — todos 0), netlist 837 pinos/0 divergências, 5.326 trilhas (F.Cu 1.444/In2.Cu 1.899/B.Cu 1.983) e 716 vias (228 GND); não elétricos declarados: silk_overlap 175, silk_over_copper 55, courtyards_overlap 95, lib_footprint_issues 160. Placa final
+  `melhor-estado-4camadas.kicad_pcb` (= `vram2-3op.kicad_pcb`, md5
+  `2a1d3cf36971e50908abebe7656ca782`). Gerbers de 4 camadas gerados (`gerbers/`: F_Cu, In1_Cu, In2_Cu, B_Cu, máscaras, serigrafias, Edge_Cuts, furação e job), BOM (`bom-3op.csv`, 79 linhas, qty 160, mais `bom-base/opcao1/opcao2/opcao3.csv`) e pick-and-place (`pick-place-3op.csv` 160; topo 87, baixo 73), com renders SVG/PNG e `vram2-3op.pdf`, em `hardware/fonte-3opcoes/layout-4camadas/`. Ressalva pré-fabricação: a última ilha GND (R412-2) foi ligada por via 0,30×0,15 mm ao plano In1.Cu após rip-up/re-rota do Ap5, e essa via encosta na borda do pad (sobreposição ≈0,10 mm) — conferir tenting/máscara e a capacidade do fabricante para drill 0,15 mm/anel 0,075 mm antes de fabricar. Histórico: o
+  layout da v2 não fechou em 2 camadas (237 unconnected); o da v3 em
+  2 camadas também não (170) — os dois são registro, não placa
+  fabricável.
 
 Fatos estabelecidos pelas fontes:
 
@@ -106,12 +115,19 @@ Fatos estabelecidos pelas fontes:
    JP8/FMT8, inverso pelo atributo, desligado compatível com o original.
 4. **Compatibilidade física e cabimento no gabinete** como requisitos —
    cabe, condicional, folga estimada de ≈6,3 mm (`hardware/gabinete/`).
-5. **Insistir em 2 camadas** (26/12/2026, 03:11) — recusou 4 camadas.
+5. **Insistir em 2 camadas** (26/12/2026, 03:11) — recusou 4
+   camadas; decisão superada pelo item 7.
 6. **Partição 4+2+2** (26/12/2026, 03:13): três chips de VRAM, um
    fornecendo 4 KiB, o segundo 2 KiB e o terceiro 2 KiB de extensão
    não lido pelo MC6847. Alocação adotada na lógica v3 (análise em
    `logica-v3/ESQUEMATICO-3OPCOES.md` §2): atributo na extensão, fonte
    no segundo chip em modo texto.
+7. **4 camadas** (26/12/2026, 07:07), depois de o layout v3 não
+   fechar em 2 camadas (170 unconnected): mesmo contorno em L
+   108×109 mm, mesma altura. O layout fechou (DRC elétrico zero, Gerbers/
+   BOM/pick-and-place gerados). Fabricação continua só com aprovação
+   expressa, após conferências no exemplar, conferência da via do
+   R412-2 e do drill 0,15 mm/anel 0,075 mm com o fabricante.
 
 Decisões de desenho do projeto (reversíveis por jumper): liga/desliga
 por JP1 (atributos) e JP7 (fonte) + sequência mágica no AUTO, nasce
@@ -122,13 +138,18 @@ R301–R304 (R305–R308 DNP, único DNP da placa).
 
 ## Pendências
 
-- não fechou em 2 camadas: melhor estado com 170 unconnected, DRC elétrico zero nos demais itens, netlist 837 pinos/0 divergências, sem Gerbers/BOM finais (detalhe em hardware/fonte-3opcoes/layout-2camadas-longa/LAYOUT-V3-2CAMADAS.md) — rodada longa em 2 camadas concluída sem fechamento; menor mudança que fecha é decisão de Marcelo (4 camadas, contorno maior ou rodada fresca longa) — ver LAYOUT-V3-2CAMADAS.md; aguardar decisão sobre a
-  v3 e registrar unconnected/DRC, Gerbers e BOM final. Sem DRC elétrico
-  zero não há placa fabricável.
-- Conferências no exemplar antes de fabricar: cotas J1×J2 e centros
-  U18×U19, teto sob a tampa (plastilina), obstáculos sob faixa/braço
-  na altura dos SOIC da face de baixo, caixa do RF, gênero/passo dos
-  pinos torneados, altura dos shunts.
+- Layout em 4 camadas fechado (DRC elétrico zero, Gerbers/BOM/
+  pick-and-place gerados em `hardware/fonte-3opcoes/layout-4camadas/`);
+  os layouts em 2 camadas (v2: 237 unconnected; v3: 170) são
+  histórico superado. Ressalva pré-fabricação: a última ilha GND (R412-2) foi ligada por via 0,30×0,15 mm ao plano In1.Cu após rip-up/re-rota do Ap5, e essa via encosta na borda do pad (sobreposição ≈0,10 mm) — conferir tenting/máscara e a capacidade do fabricante para drill 0,15 mm/anel 0,075 mm antes de fabricar.
+- Conferências no exemplar antes de fabricar: geometria
+  conector×soquete (cotas J1×J2 e centros U18×U19, gênero/passo
+  dos pinos torneados, pino quadrado proibido no interposer),
+  altura sob o teclado/tampa (plastilina; topo estimado 16,7 mm,
+  folga estimada ≈6,3 mm), obstáculos na face de baixo sob
+  faixa/braço na altura dos SOIC, caixa do RF, marcação/orientação
+  do MC6847 contra a serigrafia do soquete J2S, altura dos shunts
+  JP5–JP8 contra MC6847/teclado.
 - Osciloscópio no protótipo: amostragem de DD pelo MC6847, fase do
   contador de linha (RP × /HS), primeira célula pós-/MS, glitch de
   modo/fonte na fronteira da célula (inclusive /Y1→/Y2 em tela mista),

@@ -34,12 +34,14 @@ $9800–$9FFF, sem mapa; tela gráfica além de 4 KiB sobrescreve a fonte
 
 **Lógica v3 fechada**: 160 componentes, 210 redes, 837 pinos,
 simulação de 93.368 casos com 0 falhas, 3 GAL22V10 com JEDEC verificado
-(checksums C85D0/C9E4E/C91F3). **Layout v3 em roteamento longo em
-2 camadas** (decisão de Marcelo de insistir em 2 camadas; trilha
-0,15 mm, clearance 0,127 mm, via 0,45×0,20 mm) — resultado ainda não
-conhecido: não fechou em 2 camadas: melhor estado com 170 unconnected, DRC elétrico zero nos demais itens, netlist 837 pinos/0 divergências, sem Gerbers/BOM finais (detalhe em hardware/fonte-3opcoes/layout-2camadas-longa/LAYOUT-V3-2CAMADAS.md). Nada comprado ou fabricado;
-fabricação só com aprovação expressa, depois do resultado do layout,
-das conferências no exemplar e de osciloscópio no protótipo. Placar
+(checksums C85D0/C9E4E/C91F3). O layout em 2 camadas não fechou
+(170 unconnected; histórico em
+`hardware/fonte-3opcoes/layout-2camadas-longa/LAYOUT-V3-2CAMADAS.md`)
+e o PCB passou a **4 camadas** por decisão de Marcelo (26/12/2026,
+07:07), mesmo contorno em L 108×109 mm e mesma altura (topo estimado
+16,7 mm, folga ≈6,3 mm): layout v3 em **4 camadas fechado: DRC elétrico zero item a item** (clearance, hole_clearance, unconnected, solder_mask_bridge, copper_edge_clearance, track_dangling, via_dangling, via_diameter, annular_width, hole_near_hole e shorting_items — todos 0), netlist 837 pinos/0 divergências, 5.326 trilhas (F.Cu 1.444/In2.Cu 1.899/B.Cu 1.983) e 716 vias (228 GND); não elétricos declarados: silk_overlap 175, silk_over_copper 55, courtyards_overlap 95, lib_footprint_issues 160. Empilhamento: F.Cu sinal / In1.Cu plano GND / In2.Cu sinal / B.Cu sinal, pours GND em F.Cu/B.Cu; sinal 0,15 mm, clearance 0,127 mm, +5V 0,30 mm, copper-edge 0,30 mm; via padrão 0,45×0,20 mm, mínimo real 0,30×0,15 mm com anel 0,075 mm (3 vias). Gerbers de 4 camadas gerados (`gerbers/`: F_Cu, In1_Cu, In2_Cu, B_Cu, máscaras, serigrafias, Edge_Cuts, furação e job), BOM (`bom-3op.csv`, 79 linhas, qty 160, mais `bom-base/opcao1/opcao2/opcao3.csv`) e pick-and-place (`pick-place-3op.csv` 160; topo 87, baixo 73), com renders SVG/PNG e `vram2-3op.pdf`, em `hardware/fonte-3opcoes/layout-4camadas/`. Ressalva pré-fabricação: a última ilha GND (R412-2) foi ligada por via 0,30×0,15 mm ao plano In1.Cu após rip-up/re-rota do Ap5, e essa via encosta na borda do pad (sobreposição ≈0,10 mm) — conferir tenting/máscara e a capacidade do fabricante para drill 0,15 mm/anel 0,075 mm antes de fabricar. Nada comprado ou fabricado; fabricação
+só com aprovação expressa, depois das conferências no exemplar e de
+osciloscópio no protótipo. Placar
 completo em [ESTADO-E-DECISOES.md](ESTADO-E-DECISOES.md).
 
 ## Documentos
@@ -58,7 +60,11 @@ completo em [ESTADO-E-DECISOES.md](ESTADO-E-DECISOES.md).
 - `hardware/fonte-3opcoes/logica-v3/` — esquemático/netlist, simulação,
   BOM lógica, GALs `.pld`/`.jed` e verificação JEDEC (lógica vigente;
   `logica-v2/` e `logica/` são revisões anteriores).
-- Layout v3 em roteamento: não fechou em 2 camadas: melhor estado com 170 unconnected, DRC elétrico zero nos demais itens, netlist 837 pinos/0 divergências, sem Gerbers/BOM finais (detalhe em hardware/fonte-3opcoes/layout-2camadas-longa/LAYOUT-V3-2CAMADAS.md).
+- Layout v3 em 4 camadas (`hardware/fonte-3opcoes/layout-4camadas/`):
+  fechado, DRC elétrico zero, com Gerbers/BOM/pick-and-place finais
+  (placar em `LAYOUT-V3-4CAMADAS.md`). Os layouts em 2 camadas
+  (`layout-2camadas-longa/`, 170 unconnected; `layout-final/` da v2,
+  237) são histórico não fechado — não fabricar a partir deles.
 - `hardware/esquematico/`, `hardware/geometria/`, `hardware/gabinete/`,
   `hardware/layout/` — base anterior só-atributos e referência mecânica.
 
