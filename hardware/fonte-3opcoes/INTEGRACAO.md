@@ -79,10 +79,21 @@ na leitura de volta do GitHub e do Dropbox) na seção abaixo, preenchida
 após a conferência. Publicação só é declarada com leitura de volta
 batendo com o local.
 
-<!-- PUBLICACAO-RESULTADO -->
-Publicação executada nesta integração; resultado conferido registrado
-abaixo após a leitura de volta.
-<!-- /PUBLICACAO-RESULTADO -->
+- **GitHub publicado**: commit
+  `69bc88fec6963e999be59cf4c7176865b20823d9` em `main`
+  (https://github.com/softwaremhacker-commits/vram2-mc-1000/commit/69bc88fec6963e999be59cf4c7176865b20823d9),
+  41 arquivos, 3.079.106 bytes. Leitura de volta: head conferido e
+  tamanhos dos 41 arquivos batendo com o local, 0 divergências;
+  conteúdo do manual lido de volta com crédito e estado corretos.
+  Este relatório, atualizado com o registro, foi republicado em commit
+  seguinte na mesma integração.
+- **Dropbox sincronizado** em `Doc/MC-1000/VRAM2/`: `VRAM2.zip`
+  (41 arquivos), `vram2-documentos.zip` (13), `vram2-hardware.zip`
+  (29) e soltos `MANUAL-MONTAGEM-3OPCOES.md`, `README.md`, `PROJETO.md`
+  (os dois últimos substituindo as versões anteriores). Leitura de
+  volta por download com SHA-256 idêntico ao local em todos os
+  arquivos; ZIPs remontados com este relatório final e relidos na
+  mesma integração (hashes finais no relatório da integração).
 
 ## Decisão pendente de Marcelo
 
