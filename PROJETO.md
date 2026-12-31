@@ -1,6 +1,33 @@
-# VRAM2 — projeto da placa (três opções de fonte externa, lógica v3, partição 4+2+2)
+# VRAM2 — projeto da placa (TXH + MCS + RHy + CHy, mapa glifos/atributos no U12, 2 chips)
 
 Preparado por Marcelo Coelho Silva.
+
+**Revisão de 31/12/2026 (vigente): TXH + MCS + RHy + CHy, mapa novo,
+2 chips.** GR8, HGR8 e MCS8 estão extintos (só como histórico datado
+da revisão de 28/12/2026). No SG4 da COL32 com CSS=1
+(`%010xxx1x`, 66 ou 67 com /BANK=1), o modo híbrido TXH entrega os
+pinos de modo do MC6847 célula a célula da tabela de atributos, com
+INV pelo bit 0 do atributo; glifos 128×12 moram em `$9800–$9DFF` e os
+atributos, um plano só, em `$9E00–$9FFF`, os dois no U12 6116; a tela
+de 6 KiB `$8000–$97FF` fica num 6264 só (saem U2 e o 245 U21).
+Atributo e glifo leem em fases com latch. No gráfico A/G=1, os bits
+6–5 da COL32 selecionam: `00` gráficos normais (`%100xxxxx`, GM e CSS
+da COL32); `01` **MCS** (`%101xxxxx`) — 2 bits da TABG por byte de
+tela, 1º bit CG6/RG6 e 2º bit paleta 1/2, GM forçado `110`/`111`;
+`10` **RHy** (`%110xxxxx`, RH1/RH2/RH3/RH6) e `11` **CHy**
+(`%111xxxxx`, CH1/CH2/CH3/CH6), numerados como os RG/CG, com o GM da
+COL32 e a paleta (CSS) por 1 bit da TABG por byte de tela. A TABG
+mora no início da área de glifos e a sobrescreve por desenho; os
+atributos `$9E00–$9FFF` ficam intactos.
+Delta sobre a revisão de 28/12/2026: mesma BOM e mesma população,
+mudam só a programação da GAL e 2 redes — custo delta zero; checksums
+de GAL, simulação e Gerbers da codificação anterior não valem para
+esta (frentes de lógica/layout). Detalhe em
+[ESTADO-E-DECISOES.md](ESTADO-E-DECISOES.md) e desenho da API das
+ROMs B/C em `API-HIBRIDOS-ROM-BC-DESENHO.md`. O texto abaixo descreve
+a revisão de 25–26/12/2026 (três opções, partição 4+2+2), preservada
+em `historico/pre-txh-2026-12-28/` — onde houver conflito, vale a
+revisão de 31/12/2026. Nada comprado ou fabricado.
 
 Data: 25–26/12/2026. Ordem de Marcelo (25/12/2026): projetar a VRAM2
 fisicamente compatível com a placa principal do MC-1000, substituindo a

@@ -1,6 +1,77 @@
-# VRAM2 — manual de montagem e uso (placa única, três opções, lógica v3, partição 4+2+2)
+# VRAM2 — manual de montagem e uso (TXH + MCS + RHy + CHy, mapa glifos/atributos no U12, 2 chips)
+
+
+## Revisão de 31/12/2026 — TXH, MCS, RHy, CHy, mapa novo, 2 chips (vigente)
+
+GR8, HGR8 e MCS8, da revisão de 28/12/2026, estão extintos — só
+como histórico datado. Vale a codificação desta seção.
 
 Preparado por Marcelo Coelho Silva.
+
+Onde este manual abaixo (revisão de 26/12/2026) conflitar com esta
+seção, vale esta seção. A revisão anterior está preservada em
+`historico/pre-txh-2026-12-28/`. Nada fabricado ou comprado;
+fabricação só com aprovação expressa e conferências no exemplar.
+
+**Mapa.** U1 6264: 6 KiB de tela `$8000–$97FF` (lida pelo MC6847).
+U12 6116: glifos 128 caracteres × 12 linhas em `$9800–$9DFF`
+(1.536 B, ordem linha×128+código7) e tabela de atributos, um plano
+só, em `$9E00–$9FFF` (512 B, um byte por célula). Não há mais U2 nem
+245 U21; não há formato 256×8 nem quatro planos. Carregar glifos e
+atributos escrevendo em /Y3 nos endereços acima.
+
+**TXH.** No modo texto SG4 da COL32 (A/G=0, A/S=1, INT/EXT=0),
+codificação `%010xxx1x` — 66, ou 67 com /BANK=1:
+
+| COL32 | TXH | Comportamento |
+|---|---|---|
+| SG4, CSS=0 | desligado | SG4 comum |
+| SG4, CSS=1 | **ligado** | modo e INV célula a célula do atributo |
+| demais modos, qualquer CSS | desligado | comportamento anterior |
+
+Byte de atributo: bit7=A/G, 6=A/S, 5=INT/EXT, 4=GM0, 3=GM1, 2=GM2,
+1=CSS, 0=INV. No TXH o bit 7 do caractere não comanda o inverso
+(quem manda é o bit 0 do atributo). TXH ignora JP1 e o bit de
+atributo do comando mágico; com a fonte ligada (JP7 ou comando),
+célula alfa-externa do atributo (bits 7/6/5 = 0/0/1) usa o glifo
+externo, em fases com o atributo. Sair do SG4 ou limpar CSS desliga
+o TXH na hora, sem estado residual. Programa antigo em SG4 deve
+limpar CSS para o SG4 comum.
+
+**Jumpers.** JP1 (atributo) e JP7 (fonte): ON/AUTO como antes. JP4:
+como antes, fora do atributo. JP2/JP3 (planos), JP5/JP6 (modos) e
+JP8 (formato): **obsoletos, sem shunt**. Comando mágico: bits de
+atributo (`$40`) e fonte (`$02`) vigentes; bits de plano/MAP aceitos
+e ignorados.
+
+**Híbridos gráficos MCS, RHy e CHy.** Em modo gráfico (A/G=1), bits
+6–5 da COL32: `00` gráficos normais (`%100xxxxx`, GM e CSS da COL32),
+`01` **MCS** (`%101xxxxx`), `10` **RHy** (`%110xxxxx`:
+RH1/RH2/RH3/RH6), `11` **CHy** (`%111xxxxx`: CH1/CH2/CH3/CH6), CHy e
+RHy numerados na mesma sequência dos CG e RG. Nos RHy/CHy o GM vem da
+COL32 (o do RG/CG correspondente) e a paleta (CSS) vem de um bit da
+TABG: um bit por byte lido da VRAM de tela, cada byte da TABG para 8
+bytes lidos (bit = índice do byte & 7, LSB primeiro; tamanho = bytes
+de tela ÷ 8 — CH1/RH1 128 B, CH2 256 B, RH2 192 B, CH3/RH3 384 B,
+CH6/RH6 768 B, a partir de `$9800`). No MCS, dois bits da TABG por
+byte lido (cada byte da TABG para 4 bytes lidos, pares `[1:0]` a
+`[7:6]`): o 1º bit escolhe CG6/RG6 e o 2º a paleta — `00` CG6
+paleta 1, `01` CG6 paleta 2, `10` RG6 paleta 1, `11` RG6 paleta 2;
+GM forçado `110` (CG6) ou `111` (RG6), GM/CSS da COL32 ignorados;
+TABG de 1.536 B `$9800–$9DFF` na tela de 6 KiB. A TABG sobrescreve a
+tabela de glifos por desenho — voltar ao texto externo/TXH exige
+recompor a fonte. Atributos `$9E00–$9FFF` ficam intactos.
+
+**GALs.** Mesma BOM e mesma população da revisão de 28/12/2026 —
+mudam só a programação da GAL e 2 redes. Os checksums daquela revisão
+(A C76C7, B CA20C, estado C91F3) **não** valem para esta codificação;
+gravar os `.jed` novos de `hardware/fonte-3opcoes/logica-v3/` quando a
+frente de lógica os fechar. População única: 176 componentes (172
+populados; DNP só o preset alternativo R305–R308), 36 chips U. Montagem híbrida: SMT do fabricante no que
+montar bem/barato e o restante em casa, encapsulamentos
+soldáveis/inspecionáveis à mão.
+
+---
 
 Data: 26/12/2026. Referências reais da lógica v3
 (`hardware/fonte-3opcoes/logica-v3/`, BOM em `BOM-LOGICA.csv`).

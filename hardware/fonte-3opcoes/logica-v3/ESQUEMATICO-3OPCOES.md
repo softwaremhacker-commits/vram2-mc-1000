@@ -1,319 +1,289 @@
-# VRAM2 — três opções de fonte externa numa placa só (lógica/esquemático) — v3 partição 4+2+2
+# VRAM2 — TXH + mapa glifos/atributos no U12 + RH/CH/MCS, 2 chips (lógica/esquemático)
 
 Preparado por Marcelo Coelho Silva.
 
-Data: 26/12/2026. Revisão v3 sobre a v2 (código de 8 bits/256, JP8),
-incorporando duas especificações de Marcelo:
+Revisão de 28/12/2026, com as especificações de Marcelo do mesmo dia:
+(1) modo híbrido **TXH**; (2) **mapa novo** — glifos 128×12 no início do
+último chip de 2 KiB e atributos nos últimos 512 bytes, um plano só;
+(3) autorização de **2 chips** (6 KiB + 2 KiB) se facilitar a montagem —
+adotada; (4) modos híbridos gráficos pelos bits 7–5 da COL32.
+**Reconstrução de 31/12/2026** (especificação vigente): TXH
+`%010xxx1x`; gráficos normais `%100xxxxx`; **MCS** `%101xxxxx`;
+**RHy** `%110xxxxx` e **CHy** `%111xxxxx` (seções 2b/2c). Os nomes
+anteriores dos modos híbridos estão extintos; sinais renomeados
+(RHCH, nRHCH, CSS_TA, MCS, nMCS, MCS_N1, MCS_GM0, GM0_IN) e dois
+defeitos corrigidos: o CH não força mais GM e o MCS força
+GM=`110`/`111` (CG6/RG6), não `011`/`111`.
+Revisões anteriores preservadas em `historico/pre-txh-2026-12-28/`
+(fechada, 3 chips 4+2+2, fonte no U2, quatro planos),
+`historico/pre-mapa-2026-12-28/`, `historico/pre-gr8-2026-12-28/`,
+`historico/pre-mcs8-2026-12-28/` e
+`historico/pre-reconstrucao-2026-12-31/` (estado imediatamente
+anterior a esta reconstrução).
+Nada fabricado, comprado ou publicado.
 
-1. **03:13** — "A vram terá 3 chips, um fornecerá 4kB, o segundo 2kb e
-   terceiro 2kb (sendo este extensão da vram para 8kb não lido pelo
-   Mc6847)."
-2. **03:15** — "Sendo que os modos texto ocupam 512 B, onde ficaria
-   (qual chip) melhor para leitura pelo vdp, a rom de caracteres e onde
-   a tabela de atributos?" — análise das alocações (a)/(b)/(c) na
-   seção 2; **adotada a (b): fonte no segundo chip, atributo na
-   extensão**.
+## 0. Mapa vigente
 
-Esta pasta (`logica-v3/`) é a cópia revisada; `logica-v2/`, `logica/` e
-as frentes de layout não foram tocadas. Só lógica/esquemático: netlist
-executável em `circuit_3op.py`, GALs em `gal-*.pld/.jed`, prova em
-`sim_3op.py`/`SIMULACAO.txt`, população em `BOM-LOGICA.csv`. Nada
-comprado, fabricado ou publicado.
+| Endereço (janela) | Chip | Conteúdo |
+|---|---|---|
+| `$8000–$97FF` (6 KiB, /Y0+/Y1+/Y2) | U1 6264 | tela lida pelo MC6847 |
+| `$9800–$9DFF` (1.536 B, /Y3) | U12 6116 | glifos 128 caracteres × 12 linhas |
+| `$9E00–$9FFF` (512 B, /Y3) | U12 6116 | tabela de atributos, um plano |
 
-**Resumo da v3:** três chips de VRAM sempre populados — U1 fornece
-4 KiB de tela ($8000–$8FFF), U2 2 KiB de tela ($9000–$97FF), somando os
-6 KiB lidos pelo MC6847; U12 2 KiB de extensão ($9800–$9FFF), não lido
-pelo MC6847, com a tabela de atributos. A fonte externa mora no U2
-($9000–$97FF, livre em modo texto), lida **em paralelo** com o código
-(U1) e o atributo (U12): acabam as duas fases da dividida, o 256×6, o
-MAP e o TOP_EN. População única nos quatro modos; **160 componentes,
-210 redes, 837 pinos** (v2: 174/237/907 — delta na seção 10, a favor do
-fechamento em 2 camadas).
+O U12 não é lido pelo MC6847. A CPU escreve glifos e atributos em /Y3
+pelo 245 U7, com endereço próprio A′0–A′10. Saíram o U2 6116 de
+tela/fonte e o 245 U21: o 6264 cobre os 6 KiB de tela (A11=1 em /Y1,
+A12=1 em /Y2, CS2 ativo fora de /Y3 — GAL A), 2 KiB do chip ficam
+inacessíveis.
 
-## 0. Conformidade ponto a ponto
+Contra o desenho anterior: a fonte sai do U2 `$9000–$97FF` (formatos
+256×8/128×12) para o U12 `$9800–$9DFF` só em 128×12; os quatro planos
+de atributo viram um só em `$9E00–$9FFF`; a tela gráfica de 6 KiB não
+sobrescreve mais a fonte; código de texto em /Y2 também pode usar
+fonte externa (a máscara /Y2 do FONT_SEL acabou).
 
-| Especificação | v3 |
+## 1. TXH — modo híbrido pelo SG4
+
+No modo texto SG4 da COL32 (`%010xxx1x`: A/G=0, A/S=1, INT/EXT=0),
+o bit 1 (CSS) em 1 ativa o TXH. No SG4 original CSS e GM não têm efeito no MC6847,
+por isso CSS é reaproveitável como gatilho.
+
+| COL32 | TXH | Comportamento |
+|---|---|---|
+| SG4 (0,1,0), CSS=0 | 0 | SG4 comum, comportamento anterior intacto |
+| SG4 (0,1,0), CSS=1 | 1 | híbrido: modo e INV célula a célula do atributo |
+| demais modos, qualquer CSS | 0 | comportamento anterior intacto |
+
+Decode discreto, sem componente novo:
+`TXH = /AG80 · AS80 · /IE80 · CSS80` — nAG80 já existia (U25), a NAND
+reserva do U32 inverte IE80, as três AND reserva do U31 combinam
+(TXH1/TXH2/TXH; TXH2 no pino 9 e TXH1 no 10 para não cruzar no bolso
+leste do U31). AS80 é o cru da COL32: JP4/AS_SRC não entra no decode.
+TXH entra na GAL B pelo pino 13, antes reserva aterrado.
+
+No TXH, `ATTR_EFF=1` forçado: o mux de modo U5/U6 entrega os pinos do
+MC6847 célula a célula da tabela de atributos e `INV=ATB0`. O bit 7 do
+byte do caractere não tem efeito sobre o INV (continua bit de dado: em
+célula semigráfica participa do desenho dos blocos). Byte de atributo:
+
+| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|
+| Sinal | A/G | A/S | INT/EXT | GM0 | GM1 | GM2 | CSS | INV |
+
+CSS/GM globais da COL32 não passam ao chip no TXH; valem os do
+atributo por célula. TXH ignora JP1/ATTR_EN e o bit de atributo do
+comando mágico (é chave pela COL32), inclusive com fonte ligada:
+atributo e fonte coexistem em fases (seção 2). JP4 é irrelevante para
+o A/S durante o TXH (`AS_C=ATB6`). Ao sair do SG4 ou pôr CSS=0, TXH
+cai combinacionalmente, sem estado residual: ATTR_EFF volta à regra
+JP1/comando; o latch pode guardar o último byte, sem uso se o atributo
+desligar. Compatibilidade: programa antigo que ponha CSS=1 no SG4
+esperando SG4 comum agora entra em TXH — para SG4 comum, limpar CSS.
+
+## 2. Leitura em fases (atributo e glifo no mesmo chip)
+
+Código (U1) lê em paralelo com a fase atributo do U12. Atributo e
+glifo estão no mesmo U12, então leem em fases, como a opção dividida
+da v2, reutilizando gates que estavam reserva:
+
+```
+ATTR_PHASE = DA0 XOR DA0_D240        (U10)
+FONT_PHASE = NOT ATTR_PHASE          (U10)
+MS_WIN     = /MS XOR /MS_D240        (U28)
+PHASE_EFF  = FONT_PHASE AND NOT MS_WIN   (U29)
+```
+
+| Instante (nominal) | Evento |
 |---|---|
-| 3 chips de VRAM | U1 + U2 + U12, sempre populados (sem DNP de opção) |
-| Um fornece 4 kB | U1: 6264 DIP-28 usando metade (A12=GND), fornece 4 KiB em $8000–$8FFF, cobre /Y0+/Y1 (seção 3) |
-| Segundo 2 kB | U2: 6116, tela $9000–$97FF (/Y2); em modo texto guarda a fonte externa |
-| Terceiro 2 kB, extensão até 8 kB, não lido pelo MC6847 | U12: 6116, $9800–$9FFF (/Y3); o MC6847 lê no máximo 6 KiB ($8000–$97FF), /Y3 nunca ativa na varredura; guarda a tabela de atributos |
-| Decodificação /Y0–/Y3 da mãe | U1 = /Y0+/Y1 (CS2_64 = /Y2·/Y3 inativos), U2 = /Y2, U12 = /Y3 — sem reconstruir A12 |
-| Texto ocupa 512 B: onde fonte, onde atributo | Fonte no U2, atributo no U12 (alocação (b), seção 2) |
-| Código 8 bits/256 (v2) | Mantido: JP8 shunt = 256×8, sem shunt = 128×12, agora **em todos os modos** (256×6 extinto) |
+| 0 | fronteira da célula; U1 entrega código em D′, U12 entrega atributo em AT |
+| ~150 ns | latch U8 captura o atributo (CLK574); pinos de modo assentam |
+| ~240 ns | PHASE_EFF troca o mux de endereço do U12 (U13–U15) para o glifo |
+| ~340–370 ns | byte de pontos em DDc (FONT=AT pelos 0 Ω R211–R218, mux DD) |
+| resto da célula (~1,8 µs) | folga |
 
-Correção declarada ao enunciado da tarefa: o I/O do chip de tela U2
-fica no barramento **D′** (rede `Dp`, via 245 U21), não direto em
-`DDm`. É D′ o barramento da VRAM (CPU escreve/lê por ele na concessão
-/MS; a mãe entrega D′ aos pinos DD do MC6847, rede `DDm` na placa).
-Ligar o U2 direto em `DDm` dependeria da ligação da mãe para a CPU
-alcançar $9000–$97FF e poria o chip de tela no nó de entrada do mux DD.
-Com o 245, fora de /Y2 o U2 lê a fonte isolado em `FIO`→`FONT`, sem
-tocar D′ — é o isolamento que permite os três bytes em paralelo.
-
-## 1. Arquitetura
+A janela MS_WIN mascara a fase por ~240 ns após cada borda do /MS e o
+MS_PULSE recaptura o atributo da primeira célula após a concessão.
+Endereço do U12 pelo mux: lado A = atributo/CPU (A′0–A′8 + A9_NF/A10_NF:
+na varredura 1/1, plano `$9E00`; CPU em /Y3, A′9/A′10), lado B = glifo
+FA = LIN×128 + código7 (FA0–FA6=D′0–D′6, FA7–FA10=LIN0–LIN3).
+Seleção na GAL B:
 
 ```
-J1 (28p)                         VRAM2 v3                       J2/J2S (40p)
-A'0-A'10 ─┬─► U1 6264 metade 4KiB tela $8000-$8FFF ─► Dp0-7 (codigo)
-          ├─► U13-U15 157 mux endereco U2 ─► UA0-10 ─► U2 6116 2KiB
-          │     A=Ap0-10 (tela/CPU)  B=FA0-10 (fonte)   tela/fonte $9000-$97FF
-          │     S=FONT_ADDR_U2                            │ FIO0-7
-          │                                               ├─0R R211-218─► FONT0-7
-          │                                               └─U21 245 (/G=/Y2)─► Dp
-          ├─► U12 6116 extensao atributo $9800-$9FFF ─► AT0-7 ─► U8 574 latch ─► ATB
-          │     endereco Ap0-8 + A9_NF/A10_NF direto       └─U7 245 (/G=/Y3)─► Dp
-/Y1-/Y3 ──┼─► U3 GAL A ─► A11_64, CS2_64, /WE64, /CS_U2, /WE_U2, DIR245,
-/WE, D' ──┤        ▲        /CS_U12, /WE_U12
-          │   U22 GAL B ─► FONT_SEL, FONT_ADDR_U2, U12_EN, A9_NF/A10_NF, ATTR_EFF
-          │        ▲ MODE/ATTR_EN/FONT_EN/FONT_SEL_RAW//Y2//Y3/PG/A'9/A'10
-          ├─► U4 GAL estado (sequencia magica: ATTR/PG/FONT; MAP_Q ignorado)
-          ├─► U30 157 mux FA7-10 (S=FMT8/JP8): 128x12=LIN0-3, 256=D'7/LIN0-2
-          ├─► U11 161 contador de linha ─► LIN0-3
-          ├─► U16/U17 157 mux DD: A=DDm B=FONT S=FONT_SEL /G=nG_DD ─► DDc (chip)
-          └─► U5/U6 157 mux de modo (S=ATTR_EFF): porta $80 x ATB ─► MC6847
-Captura: DA0 ─RC/Schmitt─► CLK574 (~150 ns) + captura pos-/MS (sem fases)
+FONT_ADDR_U12 = FONT_EN · /Y3 inativo · (sem atributo: contínuo;
+                com atributo/TXH: só na fase glifo PHASE_EFF)
+U12_EN        = RHCH + MCS + TXH + ATTR_EN + FONT_EN + CPU em /Y3
+ATTR_EFF      = TXH + ATTR_EN
+A9_NF/A10_NF  = A′9/A′10 (CPU) ou 1/1 (varredura)
+FONT_SEL      = FONT_SEL_RAW = FONT_EN · ALPHA
 ```
 
-Três bytes simultâneos por célula de texto com fonte externa: **código**
-do U1 em D′, **atributo** do U12 em AT (latched em ATB), **linha da
-fonte** do U2 em FONT. Nenhum chip lê dois bytes na mesma célula — é
-exatamente o que a partição 4+2+2 permite e a v2 (6264+6116) não
-permitia sem fases ou sem o terceiro chip opcional.
+ALPHA: com atributo, célula alfa-externa do atributo
+(ATB7/6/5=0/0/1); sem atributo, alfa-externa da COL32. Sem fonte
+ligada, célula alfa-externa do atributo entrega o byte de código em
+DDc (comportamento anterior) — para esse uso, ligar a fonte. Sem
+atributo, INV=D′7 (128 glifos: bit 7 é o inverso); com atributo/TXH,
+INV=ATB0. Não há branco de linha (128×12 exato, /G do mux DD=GND).
 
-Redes que somem da v2: `A12_64`, `TOP_EN`, `MAP` (como decode),
-`U2_EN/U2_CPU/U12_CPU`, `VA0-10`, `PHASE_EFF/FONT_PHASE/ATTR_PHASE`,
-`BLANK_RAW/M10/LIN21/T6/nMODE0`, `nG245/nG245B` (/G dos 245 vira fio
-/Y2 e /Y3). Redes novas: `nCS_U2/nWE_U2/nCS_U12/nWE_U12`,
-`FONT_SEL_RAW` (FONT_SEL efetivo sai da GAL B, com máscara /Y2).
+## 2b. RH/CH — paleta por bit da TABG, GM da COL32
 
-## 2. Onde moram fonte e atributo — alocações (a), (b), (c)
+Em modo gráfico (A/G=1), os bits 6–5 da COL32 (A/S, INT/EXT)
+selecionam: `00` normal original (`%100xxxxx`), `01` **MCS**
+(`%101xxxxx`, seção 2c), `10` **RH** (`%110xxxxx`) e `11` **CH**
+(`%111xxxxx`), sem regressão no normal. RH e CH compartilham o
+decode discreto `RHCH=AG80·AS80` (U32) e o mesmo comportamento de
+TABG/CSS; o que os distingue é o GM programado na COL32:
 
-Fatos que mandam: texto = 512 B ($8000–$81FF, dentro do U1); a fonte só
-é lida em célula alfanumérica externa (texto), nunca em gráfico; o
-atributo também é lido em modo gráfico, com a tela ocupando até 6 KiB
-(plano de 512 B repetido a cada 512 bytes da varredura — faixas de
-8 px), ou seja, atributo não pode morar em área que a tela gráfica
-ocupa.
-
-| | (a) fonte+atributo na extensão | (b) atributo na extensão, fonte na área livre da tela | (c) fonte na extensão, atributo na área livre da tela |
-|---|---|---|---|
-| Divisão dos 2 KiB da extensão | atributo 512 + fonte 1.536 (dividida) ou um-ou-outro | atributo 2.048 (4 planos × 512) | fonte 2.048 |
-| Leitura na célula | **duas fases** (atributo, depois fonte, mesmo chip) | **paralela** (U1 código, U12 atributo, U2 fonte) | paralela no texto |
-| Fonte | 256×6 ou 128×12 (1.536 B) | **256×8 ou 128×12 (2.048 B, chip U2 inteiro)** | 256×8 ou 128×12 |
-| Atributo gráfico (tela 6 KiB) | sim, 1 plano | **sim, 4 planos** | **não**: atributo no U2 briga com o byte de tela em $9000–$97FF (terço inferior gráfico sem atributo) e no U1 briga com o código; exigiria cópia/modo |
-| Fonte após tela gráfica >4 KiB | preservada | **sobrescrita** (ver abaixo), recarregar | preservada |
-| DDc válido (nominal) | ~340–370 ns (fases) | **~200–230 ns** | ~200–230 ns no texto |
-| CPU carrega | topo compartilhado (MAP/TOP_EN) | fonte = RAM comum $9000–$97FF; atributo = RAM comum $9800–$9FFF | idem (b) |
-| Hardware | mux de endereço da extensão + fase | mux de endereço do U2; sem fase | mux do atributo + conflito gráfico |
-
-**Adotada: (b).** A fonte é o único dos três bytes que só existe no
-texto — logo é ela que pode morar na área livre do texto sem perder
-nada; o atributo, que precisa existir também no gráfico de 6 KiB, fica
-na extensão, sempre disponível. Ganha-se: leitura paralela sem fases
-(sem PHASE_EFF, sem mux de fase, sem depender do atraso RC para trocar
-de endereço no meio da célula), fonte cheia 256×8 em todos os modos
-(256×6 extinto), 4 planos de atributo sempre, carregamento pela CPU
-como RAM comum nas duas áreas, e −14 componentes/−27 redes sobre a v2.
-
-**Onde exatamente a fonte mora em (b): $9000–$97FF, o U2 inteiro.**
-Não é escolha livre: fonte paralela precisa de um chip que não esteja
-entregando o código — o código do texto está no U1, sobra o U2. Área
-livre do U1 ($8200–$8FFF) não serve: mesmo chip do código (conflito) e
-base $8200 pediria somador de offset. Em $9000 o offset da fonte é o
-próprio FA (linha×256+código8 ou linha×128+código7), sem somador.
-Endereçamento: mux U13–U15, A = A′0–A′10 (tela/CPU), B = FA0–FA10
-(fonte), seleção FONT_ADDR_U2 estática durante a varredura de texto
-(seção 4). I/O em FIO: FONT pelos 0 Ω R211–R218; D′ pelo 245 U21 só em
-/Y2 (tela gráfica ou CPU), isolado durante a leitura da fonte.
-
-**O que a CPU vê na janela (sempre, sem MAP/TOP_EN):** $8000–$8FFF tela
-U1, $9000–$97FF tela/fonte U2, $9800–$9FFF extensão/atributo U12 — 8 KiB
-de RAM legível/gravável sob a concessão /MS, dos quais o MC6847 lê os
-6 KiB de tela. Carregar a fonte é escrever $9000–$97FF; carregar o
-atributo é escrever $9800–$9FFF (plano = bits A′10/A′9 do endereço).
-
-**Conflito declarado de (b):** programa que usa tela gráfica além de
-4 KiB (CG6/RG6 de 6 KiB, ou qualquer modo com DA além de $8FFF)
-sobrescreve a fonte com dados de tela — ao voltar ao texto com fonte
-externa, **recarregar a fonte** (2 KiB, uma vez). Telas até 4 KiB e o
-texto de 512 B não tocam o U2. Simetricamente, célula alfanumérica
-externa com código em $9000–$97FF (fora do texto normal) não tem fonte
-externa: código e fonte estariam no mesmo chip; o hardware mascara
-FONT_SEL em /Y2 (DDc cai para DDm, o byte de código) em vez de entregar
-lixo. Fonte externa é recurso das células de código no U1
-($8000–$8FFF; o texto usa $8000–$81FF, folga de 3,5 KiB).
-
-## 3. O chip de 4 KiB: 6264 metade (concreto) e o 6232
-
-**Tipo concreto adotado: 6264 (8K×8) em soquete DIP-28, usando metade**
-— A12 (pino 2) fixo em GND, A11 reconstruído de /Y1//Y3 pela GAL A,
-CS2_64 seleciona só em /Y0+/Y1. Fornece exatamente 4 KiB endereçáveis
-($8000–$8FFF); a outra metade é inacessível. Mantém o soquete DIP-28
-da v2, sem mudar footprint.
-
-Por que não um 6232 4K×8: **não há SRAM 4K×8 DIP-28 padrão** na família
-SRAM DIP-28: “HM6232” aparece como módulo híbrido Hitachi de 11 pinos
-(SIP), sem pinagem DIP-28 garantida. Alternativa quantificada sem trocar a
-especificação: o 6264-metade usa o mesmo chip da v2 e fornece os 4 KiB
-pedidos; um 4K×8 “de verdade”, se existisse em DIP-28, não economizaria
-área (mesmo soquete).
-
-Fontes da busca (26/12/2026):
-
-## 4. Enables, modos e reconciliação das opções
-
-```
-FONT_EFF     = FONT_EN AND (MODE0 OR MODE1)       ; modo 00 ignora fonte
-ATTR_EFF     = ATTR_EN AND NOT (modo01 AND FONT_EN) ; opção 1: fonte vence
-FONT_ADDR_U2 = FONT_EFF AND NOT /Y2 AND NOT /Y3   ; U2 endereca a fonte
-FONT_SEL     = FONT_SEL_RAW AND NOT /Y2           ; mascara celula em /Y2
-U12_EN       = ATTR_EFF OR /Y3                    ; varredura ou CPU no topo
-```
-
-FONT_ADDR_U2 não depende da célula: com a fonte ligada e a varredura
-fora de /Y2//Y3, o U2 já endereça FA continuamente — o byte de pontos
-assenta junto com o código, e quem decide por célula é só o mux DD
-(FONT_SEL). Em /Y2 (tela gráfica/CPU no U2) e /Y3 (CPU no topo) o U2
-volta ao endereço A′/deseleciona: prioridade da tela e da CPU no chip.
-
-**População única** — os três chips e toda a lógica sempre populados
-(29 chips U; único DNP é o preset alternativo R305–R308). Some a matriz
-população×modo da v2 e os conjuntos de 0 Ω exclusivos (R201–R208
-eliminados; FONT = FIO sempre, R211–R218). A "opção 3" vira a
-arquitetura base; as opções 1/2 seguem como **configuração por jumper**
-(JP5/JP6), com a divisão física da opção 2 extinta:
-
-| MODE1 MODE0 (JP6/JP5) | Modo v3 | Atributo (U12) | Fonte (U2) | Mistura por célula |
+| Modo | COL32 | y | GM2–GM0 da COL32 | TABG |
 |---|---|---|---|---|
-| 0 0 | base | 4 planos de 512 B | — (FONT_EN ignorado) | — |
-| 0 1 | 1 um-ou-outro (semântica mantida) | 4 planos, **desligado se fonte ligada** | 256×8 ou 128×12 (JP8) | não, global pela porta $80 |
-| 1 0 | 2 plano único (dividida física extinta) | 1 plano, $9E00–$9FFF | **256×8 cheia** ou 128×12 (não mais 256×6) | sim, pelo atributo |
-| 1 1 | 3 completo | 4 planos de 512 B | 256×8 ou 128×12 (JP8) | sim, pelo atributo |
+| RH1/RH2/RH3/RH6 | `%110xxxxx` | 1/2/3/6 | `001`/`011`/`101`/`111` (GM dos RG) | 1 bit/byte → CSS |
+| CH1/CH2/CH3/CH6 | `%111xxxxx` | 1/2/3/6 | `000`/`010`/`100`/`110` (GM dos CG) | 1 bit/byte → CSS |
 
-JP7 FONT_EN e JP8 FMT8 inalterados (JP8: shunt = 256×8, sem shunt =
-128×12, todos os modos; branco nas linhas 8–11 do 256 pelo /G do mux
-DD, como na v2). JP1–JP4 inalterados. **MAP extinto:** o bit 2 do byte
-de comando da sequência mágica segue aceito (GAL de estado inalterada)
-e é ignorado — não há alvo a mapear, o topo é sempre a extensão e a
-fonte é RAM comum em $9000. Exemplos de comando: atributo+fonte = $42;
-desligar tudo = $00. Byte $9FFF sacrificado a cada sequência: célula
-511 do plano 3 do atributo — reescrever depois, como antes.
+Nos dois, o bit da TABG seleciona só a paleta (CSS do MC6847) e o
+**GM vem da COL32, sem forçar** — em particular o CH6 mantém
+GM=`110` (CG6) e não vira RG6. `GM_FORCE` (GAL B) só liga no MCS.
 
-Diferença de comportamento declarada vs v2: com tudo desligado, a CPU
-vê $9800–$9FFF como RAM da extensão (na v2 via o topo do 6264). Como o
-MC6847 lê no máximo 6 KiB, nenhum modo de tela perde área; software
-que usava o topo como VRAM de dados continua com 2 KiB de RAM ali, só
-não exibidos.
+A TABG (tabela de atributo gráfica) fica no início dos últimos
+2 KiB: um bit para cada byte lido da VRAM de tela, cada byte da
+TABG correspondendo a 8 bytes lidos (não 8 pixels: em modo de
+4 cores um byte lido tem 4 pixels e o bit vale para o byte inteiro;
+em 2 cores, 8 pixels). Tamanho da TABG = bytes de tela ÷ 8: tela
+de 1 KiB → 128 B, 1,5 KiB → 192 B, 2 KiB → 256 B, 3 KiB → 384 B,
+6 KiB → 768 B, o máximo.
 
-## 5. GALs (A e B regeneradas; estado inalterada)
+| Item | Definição |
+|---|---|
+| TABG | `$9800–$9AFF`, 768 B (tela gráfica máxima 6 KiB ÷ 8) |
+| Endereço | índice do byte de tela ÷ 8: UA0–UA7=A′3–A′10, UA8=A11_64, UA9=A12_64, UA10=0 |
+| Bit | índice & 7 (LSB = primeiro byte do grupo de 8), mux U33 74HCT151 sobre AT0–AT7 |
+| CSS_C | bit da TABG via U30 (`CSS_TA=TABG_BIT`, S=RHCH) e U39 lado A; GM_C = GM da COL32 pelo mux U5/U6 |
+| Atributo | ATTR_EFF suprimido no RH/CH (U31, nRHCH); TXH nunca coexiste (exige A/G=0) |
 
-GAL A (U3, 8 saídas usadas + 2 reserva sempre 0): A11_64, CS2_64,
-/WE64, /CS_U2, /WE_U2, DIR245, /CS_U12, /WE_U12 — decodificação da
-partição a partir de /Y1–/Y3, /WE, /WE_D, FONT_ADDR_U2 e U12_EN. /G dos
-245 fora da GAL: fios diretos /Y2 (U21) e /Y3 (U7). Escrita: U1 só em
-/Y0+/Y1, U2 só em /Y2, U12 só em /Y3, sempre pelo /WE_D atrasado;
-leitura da fonte nunca escreve (WE_U2 bloqueado fora de /Y2). /OE das
-três SRAM = /WE, como na v2 (sem briga na janela do /WE_D).
+RHCH entra na GAL B pelo pino 2 para ligar o U12_EN. Endereço TABG
+sobrescreve o mux de endereço do U12 por U34/U35 (UA0–UA7) e U30
+(UA8–UA10) — três SOIC (151 + 2×157) e três capacitores de
+desacoplamento, na área livre dos ex-U2/U21.
 
-GAL B (U22, 6 saídas + 4 reserva): FONT_SEL (máscara /Y2),
-FONT_ADDR_U2, U12_EN, A9_NF/A10_NF (endereço alto do atributo: CPU no
-topo = A′9/A′10; modo 10 com atributo = 1/1; demais = PG0/PG1),
-ATTR_EFF. Equações só em entradas primárias, máx. 4 termos por
-macrocélula. GAL de estado (U4) idêntica à v2 (sequência mágica
-$A5,$5A,$A5,comando em $9E00–$9FFF; MAP_Q gerado e ignorado).
+**Reaproveitamento declarado:** a TABG sobrescreve a tabela de
+glifos do texto externo — é por desenho, não conflito. Usar o
+RH/CH destrói os primeiros 768 B dos glifos; voltar ao texto
+externo/TXH exige recarregar a fonte. Sobra `$9B00–$9DFF` (768 B)
+sem uso no RH/CH, e os atributos `$9E00–$9FFF` ficam intactos na
+troca de modo. Temporização: endereço TABG contínuo na varredura
+(sem fases), AT válido ~85–115 ns após a fronteira do byte, bit
+pelo 151 e CSS_C pelo U30/U39 assentam muito antes do fim do byte
+(~1,8 µs nominal); instante de amostragem do CSS pelo MC6847 só o
+osciloscópio confirma.
 
-## 6. Latch, captura e temporização (sem fases)
+## 2c. MCS — modo gráfico e paleta por par de bits da TABG
 
-U8 74HCT574 sempre populado, D=AT, Q=ATB, captura ~150 ns após a
-fronteira da célula (cadeia DA0_D150/DA0_D240 da v2) e recaptura
-pós-/MS na primeira célula. Sem troca de endereço no meio da célula:
-o endereço do atributo (A′0–A′8+PG) e o da fonte (FA) são estáveis a
-célula inteira; FONT_PHASE/PHASE_EFF e os gates de fase somem (U10/U28
-ganham gates reserva).
+Código `%101xxxxx` (A/G=1, A/S=0, INT/EXT=1). Dois bits da TABG
+por byte lido comandam modo gráfico e paleta no MC6847; cada byte
+da TABG corresponde a 4 bytes lidos. O 1º bit do par (bit alto)
+seleciona CG6/RG6 e o 2º (bit baixo) a paleta:
 
-Orçamento nominal (célula ≈ 1,8 µs): código em D′ ~85 ns (U1); atributo
-AT válido ~85–115 ns (endereço direto, sem mux: A′ + 6116), capturado a
-~150 ns, pinos de modo assentam ~185 ns; fonte FONT válido ~185–215 ns
-(código 85 + mux de endereço 15 + 6116 70–100; FA7 pelo U30 soma ~15 ns
-no formato 256); DDc válido **~200–230 ns** com atributo+fonte, contra
-~340–370 ns da dividida em duas fases — ganho de ~130–150 ns e, mais
-importante, sem depender do instante da troca de fase. No modo 01
-(fonte global, sem atributo) FONT_SEL é estático e DDc assenta no
-caminho da fonte, ~200 ns. Branco (linhas 8–11 do 256×8) e INV_NF
-como na v2: DDc=0 pelo /G do mux DD só na célula de fonte;
-INV = ATB0 com atributo, INV_NF sem atributo (0 na célula de fonte
-256, D′7 nos demais casos — compatibilidade original com fonte
-desligada ou formato 128×12).
+| Par (alto,baixo) | Modo | GM2–GM0 | Paleta | CSS |
+|---|---|---|---|---|
+| `00` | CG6 128×192, 4 cores | `110` | 1 | 0 |
+| `01` | CG6 128×192, 4 cores | `110` | 2 | 1 |
+| `10` | RG6 256×192, 2 cores | `111` | 1 | 0 |
+| `11` | RG6 256×192, 2 cores | `111` | 2 | 1 |
 
-Contador de linha U11 inalterado (preset 0000 padrão; centralização
-1110 opcional para placa dedicada ao 256×8, agora válida em todos os
-modos; preset 1101 da dividida 256×6 extinto com ela).
+GM do CG6 é `110` e do RG6 é `111` (datasheet MC6847 conferido):
+forçam-se GM2=GM1=1, GM0=bit alto do par, CSS=bit baixo. Fiação:
+U36 (74HCT153) entrega `MCS_GM0`=bit alto e `MCS_CSS`=bit baixo;
+U41 (S=MCS) entrega `GM0_IN=MCS_GM0` e `CSS_IN=MCS_CSS` (lado A
+TABG_BIT/+5V sem uso, pois `GM_FORCE` só liga no MCS); U39
+(S=GM_FORCE) forçado entrega GM0=GM0_IN, GM1=+5V, GM2=+5V,
+CSS=CSS_IN. Fora do MCS, U39 entrega o GM do mux U5/U6 e o
+`CSS_TA` do U30. GM/CSS da COL32 são ignorados no MCS; A/G, A/S e
+INT/EXT seguem da COL32 para o chip (sem efeito gráfico original).
+Pares dentro do byte da TABG, do primeiro ao quarto byte lido do
+grupo: bits `[1:0]`, `[3:2]`, `[5:4]`, `[7:6]` (select A′0/A′1 do
+U36). Endereço TABG = índice do byte lido ÷ 4 (UA0–UA8=A′2–A′10,
+UA9=A11_64, UA10=A12_64, mux U37/U38/U40). Tamanho = bytes de
+tela ÷ 4: 1 KiB → 256 B, 1,5 KiB → 384 B, 2 KiB → 512 B,
+3 KiB → 768 B, 6 KiB → **1.536 B `$9800–$9DFF`** — exatamente a
+área dos glifos, que a TABG sobrescreve por desenho (recarregar a
+fonte ao voltar ao texto externo/TXH); atributos `$9E00–$9FFF`
+intactos. Decode `MCS=AG80·/AS80·IE80` por NOR discreto (U24:
+MCS_N1/nMCS) + GAL B (entrada nMCS pino 8, saída MCS pino 16,
+U12_EN e `GMFORCE=/MCSN` pino 22); ATTR_EFF suprimido no MCS como
+no RH/CH. O pino 9 da GAL B (IE80) ficou sem uso nas equações —
+rede mantida, sem mudança de placa. Seis SOIC do MCS (153 + 5×157:
+U37–U41) e seis capacitores, na coluna oeste sob o soquete do U12.
 
-## 7. Mapa da CPU
+## 3. Jumpers e comando mágico
 
-| Faixa | Chip | Varredura | CPU |
-|---|---|---|---|
-| $8000–$8FFF | U1 6264 metade (4 KiB) | tela (texto 512 B em $8000–$81FF) | RAM comum |
-| $9000–$97FF | U2 6116 (2 KiB) | tela gráfica além de 4 KiB; fonte externa em modo texto | RAM comum (carregar fonte aqui) |
-| $9800–$9FFF | U12 6116 extensão (2 KiB) | nunca lido pelo MC6847; atributo lido pela lógica (A′0–A′8+plano) | RAM comum (carregar atributo; plano = A′10/A′9) |
+| Item | Estado |
+|---|---|
+| JP1 ATTR_EN | vigente (ON/AUTO); TXH ignora |
+| JP7 FONT_EN | vigente (ON/AUTO) |
+| JP4 AS_SRC | vigente fora do atributo; não entra no TXH |
+| JP2/JP3 PG0/PG1 | **obsoletos** (um plano só) — headers mantidos, sem shunt |
+| JP5/JP6 MODE0/1 | **obsoletos** (modos 00/01/10/11 extintos) — sem shunt |
+| JP8 FMT8 | **obsoleto** (128×12 único; 256×8 extinto) — sem shunt |
 
-Endereço dentro da fonte: 256×8 = $9000 + linha×256 + código8;
-128×12 = $9000 + linha×128 + código7 (sobra $9600–$97FF livre como RAM
-da CPU em modo texto). Formato é do JP8, não de software; trocar o
-jumper exige recarregar a fonte.
+Comando mágico inalterado na GAL de estado: bits ATTR (6) e FONT (1)
+vigentes; PG1/PG0 (4/3) e MAP (2) são aceitos e ignorados no uso.
+Exemplos: `$40` atributo, `$02` fonte, `$42` os dois, `$00` desliga —
+sempre precedidos de `$A5,$5A,$A5` na região. No TXH o bit ATTR é
+ignorado para ligar o atributo; o bit FONT continua valendo.
 
-## 8. Verificação
+## 4. GALs
 
-- **JEDEC** (`VERIFICACAO-JEDEC.md`): GAL A e B regeneradas com a
-  ferramenta do projeto e verificadas por enumeração exaustiva —
-  U3: 4.096 casos, U22: 4.096, U4 (inalterada): 65.536, **0
-  divergências**, checksums de fusíveis **C85D0 / C9E4E / C91F3**.
-- **Simulação** (`sim_3op.py` → `SIMULACAO.txt`): **93.368 casos, 0
-  falhas** — GAL B × especificação (2.048 + A9/A10 1.472), GAL A ×
-  especificação (128), sistema modos×enables×região×ação×formato
-  (3.072; drivers únicos em D′/AT/FIO/FONT, alvo único por região,
-  partição, paralelo código+atributo+fonte), atributo gráfico cíclico
-  DA 0–6143 (6.144), fonte no U2 (2.048), FONT_SEL com máscara /Y2
-  (4.096), FA exaustivo (8.192; coberturas 256×8=2.048 e
-  128×12=1.536 exatas), célula FONT_SEL/branco/INV (65.536), sequência
-  mágica (257), contador de linha e netlist (160 componentes, 210
-  redes).
+| GAL | Checksum | Mudança |
+|---|---|---|
+| A (U3) | **C76C7** | A12_64 novo (pino 15), CS2=/Y3 inativo, WE64 fora de /Y3; saem CS/WE do U2 |
+| B (U22) | **C9C53** | pino 1 PHASE_EFF, pino 2 RHCH, pino 8 nMCS, pino 9 IE80 (sem uso nas equações), pino 13 TXH, pino 16 MCS, pino 22 GM_FORCE=`/MCSN` (só MCS), FONT_ADDR_U12 em fases, plano único |
+| estado (U4) | **C91F3** | inalterada |
 
-## 9. Riscos e o que só o osciloscópio confirma
+JEDEC regenerados e verificados por enumeração independente dos
+fusíveis: A 4.096 + B 4.096 + estado 65.536 casos, 0 divergências
+(`VERIFICACAO-JEDEC.md`).
 
-Herdados da v2, sem mudança: amostragem de DD pelo MC6847 (agora com
-~130–150 ns a mais de folga), fase RP×/HS do contador, primeira célula
-pós-/MS, atrasos RC reais, glitch de modo na fronteira, reset de
-power-up e corrente das 3 GALs, suporte ATF22V10 no gravador, mecânica
-do interposer, folga da fonte. Novos/declarados da v3: (i) fonte
-sobrescrita por tela gráfica >4 KiB — comportamento de software,
-recarregar ao voltar ao texto; (ii) célula alfa-externa com código em
-/Y2 cai para o byte de código (máscara FONT_SEL) — conferir no
-protótipo que não há glitch de DDc na fronteira /Y1→/Y2 em tela mista;
-(iii) 6264 com A12 aterrado: especificar VIH ≤ 2,4 V e 70–100 ns como
-antes; metade não usada não consome nada além do standby do chip.
+## 5. Verificação
 
-## 10. Delta de componentes/redes/pinos vs v2 (impacto no layout)
+`sim_3op.py`: **199.835 casos, 0 falhas** — GALs contra a
+especificação, drivers/alvo único da CPU por região, fases, FA
+128×12=1.536 exato, atributo `$9E00–$9FFF`, FONT_SEL sem máscara /Y2,
+mux/INV, TXH (decode nas 16 combinações da COL32, SG4 CSS=0 e demais
+modos com CSS=1 sem TXH, atributo forçado, fonte em fases, plano
+único, saída sem estado residual), decode normal/MCS/RH/CH/TXH,
+GM_FORCE só no MCS (CH não força), RH1/2/3/6 e CH1/2/3/6 com GM da
+COL32 e CSS da TABG, MCS par→GM `110`/`111`, TABG RH/CH e MCS
+(endereço/bit em 6 KiB e tamanho por tela), GM/CSS por modo em
+32.768 combinações, sequência mágica, contador de linha e netlist.
+Netlist: 176 componentes, 242 redes, 955 pinos (delta zero contra
+`historico/pre-reconstrucao-2026-12-31/`; única mudança de fiação:
+U39.3 `+5V`→GM0_IN e U39.10 GM2_IN→`+5V`, resto é renomeação de
+redes nos mesmos pinos), população única (só o preset alternativo
+R305–R308 é DNP).
 
-| | v2 | v3 | Delta |
-|---|---:|---:|---:|
-| Componentes no netlist | 174 | **160** | **−14** |
-| Redes | 237 | **210** | **−27** |
-| Pinos declarados | 907 | **837** | **−70** |
-| Chips U populados | 27 (base/1/2) ou 32 (opção 3) | **29 sempre** | população única |
-| SRAM | 6264 + 6116 (+6116 DNP) | 6264 metade + 6116 + 6116 | 3 sempre |
+## 6. Placa
 
-Saem: U18–U20 (mux de endereço do antigo U12-fonte, 3× SOIC-16),
-C28–C30 (desacoplamento deles), R201–R208 (0 Ω FONT=AT). Entram como
-sempre populados: U12 (soquete DIP-24), U21 (SOIC-20), R211–R218 — que
-na população opção 3 da v2 já existiam; contra ela, a v3 é −3 SOIC,
-−3 capacitores, −8 resistores e −27 redes (VA0–10, fases, TOP/MAP,
-enables antigos), com os /G dos 245 virando fios /Y2//Y3. Para o
-fechamento em 2 camadas é alívio líquido de densidade e de cruzamentos
-(o mux de endereço restante, U13–U15, fica entre A′/FA e o U2; o U12
-endereça direto de A′). Nada aplicado às frentes de layout em curso —
-este delta é a lista para o executor incorporar.
+Mesmo placement de 4 camadas, sem U2/U21. Estado do reroteamento e
+placares de DRC/netlist/Gerbers: ver `LAYOUT-V3-4CAMADAS.md` e o
+manifesto da revisão. Montagem híbrida em casa continua premissa:
+SMT do fabricante no que montar bem, restante em casa;
+encapsulamentos soldáveis/inspecionáveis à mão.
 
-Fabricação, compra e layout seguem só com aprovação expressa e as
-conferências no exemplar.
+## 7. Delta de componentes
+
+Contra a revisão fechada anterior (3 chips): saem um 6116, um soquete
+DIP-24 e um 74HCT245 SOIC; entram nove SOIC dos modos gráficos (RH/CH:
+151 + 2×157; MCS: 153 + 5×157) e nove capacitores. Decode TXH, fases e
+decodes RHCH/MCS usam portas reserva/GAL. A reconstrução de 31/12/2026
+não muda componentes. A partição em 2 chips facilita a montagem (um chip
+e um 245 a menos; SOIC novos na área livre) — adotada pela autorização de
+28/12/2026.
+
+## 8. Riscos e decisões pendentes
+
+- Temporização das fases e instante de amostragem de DD pelo MC6847:
+  só o osciloscópio no protótipo confirma (RC reais, DA0//MS na
+  primeira célula, fase RP/HS do contador).
+- Headers JP2/JP3/JP5/JP6/JP8 obsoletos mantidos na placa: remover
+  numa próxima revisão de layout é decisão de Marcelo.
+- Conferências no exemplar (geometria, altura, orientação do MC6847),
+  suporte ATF22V10 no gravador e reset das GALs: pendentes como antes.
+- Fabricação, compra e publicação: só com aprovação expressa.

@@ -1,42 +1,51 @@
 GAL22V10
-VRAM2-3OP v3 U22 GAL controle B combinacional (modo/enables/fonte paralela)
-MODE0 MODE1 ATTREN FONTEN FONTRAW Y3N Y2N PG0 PG1 AP9 AP10 GND
-NC13 FONTSEL FONTADDR NC16 U12EN A9NF A10NF NC20 ATTREFF NC22 NC23 VCC
+VRAM2 U22 GAL controle B combinacional (TXH + mapa U12 + RH/CH/MCS)
+PHASE RHCH ATTREN FONTEN FONTRAW Y3N Y2N MCSN IE80 AP9 AP10 GND
+TXH FONTSEL FONTADDR MCS U12EN A9NF A10NF NC20 ATTREFF GMFORCE NC23 VCC
 
-; Pinos: 1=MODE0 2=MODE1 3=ATTR_EN 4=FONT_EN 5=FONT_SEL_RAW 6=/Y3
-;        7=/Y2 8=PG0 9=PG1 10=A'9 11=A'10 12=GND 13=reserva aterrado
-;        14=FONT_SEL 15=FONT_ADDR_U2 16=reserva 17=U12_EN 18=A9_NF
-;        19=A10_NF 20=reserva 21=ATTR_EFF 22/23=reserva 24=VCC.
-; Todas combinacionais, equacoes so em entradas primarias (sem feedback);
-; pinos 16/20/22/23 saidas reserva sempre 0, sem ligacao na placa.
-; Definicoes (ver ESQUEMATICO-3OPCOES.md):
-;   FONT_EFF = FONTEN*(MODE0+MODE1)        ; modo 00 ignora FONT_EN
-;   ATTR_EFF = ATTREN*(MODE1+/MODE0+/FONTEN) ; modo 01 c/ fonte: fonte vence
-;   FONT_ADDR_U2 = FONT_EFF*Y2N*Y3N: U2 endereca a fonte (FA) fora de
-;     /Y2 (tela/CPU tem prioridade no chip) e fora de /Y3 (CPU no topo);
-;     selecao estatica durante a varredura de texto, sem fases.
-;   FONT_SEL = FONT_SEL_RAW*Y2N: celula alfa-externa com codigo em /Y2
-;     nao seleciona a fonte (codigo e fonte estariam no mesmo chip U2).
-;   U12_EN = ATTR_EFF + /Y3 ativo (varredura atributo ou CPU no topo).
-;   A9NF/A10NF = endereco alto do U12: CPU no topo -> A'9/A'10; modo 10
-;     com atributo -> 1/1 (plano unico $9E00-$9FFF); demais -> PG0/PG1.
+; Pinos: 1=PHASE_EFF 2=RHCH 3=ATTR_EN 4=FONT_EN
+;        5=FONT_SEL_RAW 6=/Y3 7=/Y2 8=nMCS 9=IE80 (sem uso nas
+;        equacoes desde 31/12/2026, rede mantida)
+;        10=A'9 11=A'10 12=GND 13=TXH 14=FONT_SEL 15=FONT_ADDR_U12
+;        16=MCS 17=U12_EN 18=A9_NF 19=A10_NF 20=reserva
+;        21=ATTR_EFF_RAW 22=GM_FORCE 23=reserva 24=VCC. Combinacional.
+; TXH %010xxx1x (31/12/2026): SG4 da COL32 com CSS em 1; decode
+; discreto TXH=/AG80*AS80*/IE80*CSS80 (U31/U32). ATTREFF=TXH+ATTR_EN:
+; TXH ignora JP1 e o bit de atributo do comando magico. ATTR_EFF
+; final e suprimido discreto (U31/U29) no RH/CH e no MCS.
+; Mapa: glifos 128x12 $9800-$9DFF e atributos $9E00-$9FFF, um plano,
+; os dois no U12. Atributo e glifo leem em fases: FONT_ADDR_U12
+; (S do mux U13-U15) = endereco de glifo quando FONT_EN e fora de
+; /Y3 e (sem atributo, continuo; com atributo, so na fase glifo
+; PHASE_EFF, depois da captura do latch). A9/A10_NF: CPU no topo
+; A'9/A'10 (escreve glifo ou atributo), varredura 1/1 (plano unico
+; $9E00). FONT_SEL sem mascara /Y2: o glifo nao esta mais no chip
+; de tela, codigo em /Y2 tambem usa fonte externa.
+; Hibridos graficos (31/12/2026): normal %100xxxxx; MCS %101xxxxx
+; (entrada nMCS pino8, saida MCS pino16); RH %110xxxxx e
+; CH %111xxxxx, os dois no sinal discreto RHCH=AG80*AS80 (pino2).
+; U12EN ligado nos tres p/ ler a TABG (RH/CH $9800-$9AFF, MCS
+; $9800-$9DFF); endereco TABG e CSS sobrescritos discretos.
+; GMFORCE so no MCS: no RH/CH o GM vem da COL32 (RH GM dos RG
+; 001/011/101/111; CH GM dos CG 000/010/100/110) e o bit da TABG
+; seleciona so a paleta (CSS, via U30/CSS_TA). No MCS, U39 forca
+; GM2=GM1=1, GM0=bit alto do par TABG (CG6 GM=110/RG6 GM=111),
+; CSS=bit baixo (paleta), via U41 (CSS_IN/GM0_IN).
 
-FONTSEL  = FONTRAW * Y2N
-FONTADDR = FONTEN * (MODE0 + MODE1) * Y2N * Y3N
-U12EN    = ATTREN * (MODE1 + /MODE0 + /FONTEN) + /Y3N
-A9NF     = /Y3N * AP9 + Y3N * MODE1 * /MODE0 * ATTREN + Y3N * PG0 * (/MODE1 + MODE0)
-A10NF    = /Y3N * AP10 + Y3N * MODE1 * /MODE0 * ATTREN + Y3N * PG1 * (/MODE1 + MODE0)
-ATTREFF  = ATTREN * (MODE1 + /MODE0 + /FONTEN)
-NC16    = MODE0 * /MODE0
-NC20    = MODE0 * /MODE0
-NC22    = MODE0 * /MODE0
-NC23    = MODE0 * /MODE0
+FONTSEL  = FONTRAW
+FONTADDR = FONTEN * Y3N * (/TXH * /ATTREN + PHASE)
+U12EN    = RHCH + /MCSN + TXH + ATTREN + FONTEN + /Y3N
+A9NF     = AP9 + Y3N
+A10NF    = AP10 + Y3N
+ATTREFF  = TXH + ATTREN
+MCS      = /MCSN
+NC20     = PHASE * /PHASE
+GMFORCE  = /MCSN
+NC23     = PHASE * /PHASE
 
 DESCRIPTION
-VRAM2 3 opcoes v3, U22 GAL de controle B. Alocacao (b): fonte externa no
-U2 ($9000-$97FF, area livre em modo texto) lida em paralelo com o codigo
-(U1) e o atributo (extensao U12), sem duas fases nem PHASE_EFF. Modos:
-00 base so atributo, 01 um-ou-outro (semantica mantida), 10 atributo de
-plano unico + fonte cheia, 11 completo (4 planos + fonte). MAP_Q e
-TOP_EN extintos: topo sempre extensao, fonte carregada como RAM comum
-em $9000-$97FF. Ver ESQUEMATICO-3OPCOES.md.
+VRAM2, U22 GAL de controle B. TXH forca ATTR_EFF (mux de modo e INV
+pelo atributo, celula a celula). Atributo e glifo no mesmo U12 leem
+em fases com latch U8. Um plano de atributo so; modos JP5/JP6,
+planos JP2/JP3 e formato JP8 extintos. RH/CH nao forcam GM;
+GMFORCE so no MCS. Ver ESQUEMATICO-3OPCOES.md.

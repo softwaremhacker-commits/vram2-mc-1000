@@ -1,35 +1,32 @@
 GAL22V10
-VRAM2-3OP v3 U3 GAL controle A combinacional (particao 4+2+2, CS/WE)
-Y1N Y2N Y3N WEN WEDN FONTADDR U12EN NC8 NC9 NC10 NC11 GND
-NC13 A11_64 NC15 CS2_64 WE64N CS_U2N WE_U2N NC20 DIR245 CS_U12N WE_U12N VCC
+VRAM2 U3 GAL controle A combinacional (2 chips, TXH + mapa U12)
+Y1N Y2N Y3N WEN WEDN NC6 U12EN NC8 NC9 NC10 NC11 GND
+NC13 A11_64 A12_64 CS2_64 WE64N NC18 NC19 NC20 DIR245 CS_U12N WE_U12N VCC
 
 ; Sufixo N = ativo em nivel baixo (Y3N = /Y3, WEN = /WE, WEDN = /WE_D).
-; Pinos: 1=/Y1 2=/Y2 3=/Y3 4=/WE 5=/WE_D 6=FONT_ADDR_U2 7=U12_EN
-;        8-11,13=reserva aterrados 12=GND 14=A11_64 15=reserva aterrado
-;        16=CS2_64 17=/WE64 18=/CS_U2 19=/WE_U2 20=reserva aterrado
-;        21=DIR245 22=/CS_U12 23=/WE_U12 24=VCC. Todas combinacionais;
-; pinos 15/20 saidas reserva sempre 0, sem ligacao na placa.
-; v3 particao 4+2+2: U1 6264 metade 4 KiB cobre /Y0+/Y1 (CS2_64 = /Y2 e
-; /Y3 inativos; A12=GND na placa, A11 reconstruido de /Y1,/Y3); U2 6116
-; tela/fonte selecionado em /Y2 ou lendo fonte (FONT_ADDR_U2), escrita
-; so em /Y2; U12 6116 extensao atributo selecionado por U12_EN (GAL B),
-; escrita so em /Y3. /G dos 245 nao passa pela GAL: U21 /G=/Y2 e U7
-; /G=/Y3 sao fios diretos. DIR245 comum = /WE.
+; Pinos: 1=/Y1 2=/Y2 3=/Y3 4=/WE 5=/WE_D 6=reserva aterrado 7=U12_EN
+;        8-11,13=reserva aterrados 12=GND 14=A11_64 15=A12_64
+;        16=CS2_64 17=/WE64 18,19,20=reserva sempre 0 sem ligacao
+;        21=DIR245 22=/CS_U12 23=/WE_U12 24=VCC. Combinacional.
+; 2 chips (28/12/2026): U1 6264 fornece 6 KiB de tela $8000-$97FF
+; (/Y0+/Y1+/Y2): A11=1 em /Y1, A12=1 em /Y2, CS2 ativo fora de /Y3,
+; escrita fora de /Y3. U12 6116 glifos/atributos $9800-$9FFF (/Y3),
+; selecionado por U12_EN (GAL B), escrita so em /Y3. /G do 245 U7
+; e fio direto /Y3. DIR245 = /WE.
 
 A11_64  = /(Y1N * Y3N)
-CS2_64  = Y2N * Y3N
-WE64N   = WEDN + /Y2N + /Y3N
-CS_U2N  = Y2N * /FONTADDR
-WE_U2N  = WEDN + Y2N
+A12_64  = /Y2N
+CS2_64  = Y3N
+WE64N   = WEDN + /Y3N
 DIR245  = /WEN
 CS_U12N = /U12EN
 WE_U12N = WEDN + Y3N
-NC15    = Y1N * /Y1N
+NC18    = Y1N * /Y1N
+NC19    = Y1N * /Y1N
 NC20    = Y1N * /Y1N
 
 DESCRIPTION
-VRAM2 3 opcoes v3, U3 GAL de controle A. Particao obrigatoria 4+2+2:
-U1 fornece 4 KiB de tela $8000-$8FFF (/Y0+/Y1), U2 2 KiB de tela/fonte
-$9000-$97FF (/Y2), U12 2 KiB de extensao/atributo $9800-$9FFF (/Y3, nao
-lido pelo MC6847). Sem TOP_EN/MAP: o topo e sempre a extensao. Ver
-ESQUEMATICO-3OPCOES.md.
+VRAM2, U3 GAL de controle A. Dois chips de VRAM: U1 6264 6 KiB de
+tela $8000-$97FF (/Y0+/Y1+/Y2, area lida pelo MC6847) e U12 6116
+2 KiB $9800-$9FFF (/Y3, nao lido pelo MC6847) com glifos 128x12 em
+$9800-$9DFF e atributos $9E00-$9FFF. Ver ESQUEMATICO-3OPCOES.md.

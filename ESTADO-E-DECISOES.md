@@ -2,6 +2,125 @@
 
 Preparado por Marcelo Coelho Silva.
 
+## Estado em 31/12/2026 — reconstrução dos híbridos: TXH + MCS + RHy + CHy (vigente)
+
+Especificação vigente dos modos híbridos, aprimorada por Marcelo em
+30–31/12/2026 sobre a revisão de 28/12/2026 (seção seguinte, histórico
+datado). **GR8, HGR8 e MCS8 estão extintos** — os nomes só aparecem
+como histórico datado. Codificação na COL32 (porta `$80`; bits
+A/G, A/S, INT/EXT, GM2, GM1, GM0, CSS, /BANK):
+
+| COL32 | Modo | Comportamento |
+|---|---|---|
+| `%010xxx1x` (66, ou 67 com /BANK=1) | **TXH** | SG4 com CSS=1: modo e INV célula a célula do atributo em `$9E00–$9FFF`; inalterado |
+| `%100xxxxx` | gráficos normais | CG/RG originais, GM e CSS da COL32 |
+| `%101xxxxx` | **MCS** | 2 bits da TABG por byte de tela (1.536 B em `$9800–$9DFF` na tela de 6 KiB): 1º bit CG6/RG6, 2º bit paleta 1/2 — `00` CG6 paleta 1, `01` CG6 paleta 2, `10` RG6 paleta 1, `11` RG6 paleta 2; GM forçado `110` (CG6) ou `111` (RG6), GM/CSS da COL32 ignorados |
+| `%110xxxxx` | **RHy** (RH1/RH2/RH3/RH6) | GM da COL32 como nos RG (`001`/`011`/`101`/`111`); paleta (CSS) por 1 bit da TABG por byte de tela |
+| `%111xxxxx` | **CHy** (CH1/CH2/CH3/CH6) | GM da COL32 como nos CG (`000`/`010`/`100`/`110`); paleta (CSS) por 1 bit da TABG por byte de tela |
+
+CHy/RHy são numerados na mesma sequência dos CG/RG. A TABG (tabela de
+atributos gráficos) mora no início da área de glifos `$9800–$9DFF` e a
+sobrescreve por desenho — voltar ao texto externo/TXH exige recompor
+os glifos; os atributos do TXH em `$9E00–$9FFF` ficam intactos. Tamanho
+da TABG nos CHy/RHy = bytes de tela ÷ 8 (CH1/RH1 128 B, CH2 256 B,
+RH2 192 B, CH3/RH3 384 B, CH6/RH6 768 B).
+
+- **Delta de hardware**: mesma BOM e mesma população da revisão de
+  28/12/2026 (2 chips de VRAM, U1 6264 + U12 6116); mudam só a
+  programação da GAL e 2 redes.
+- **Consequências registradas**: os checksums de GAL e o placar de
+  simulação da seção de 28/12/2026 valem para aquela codificação, não
+  para esta; a placa fechada em 29/12/2026 idem — o reroteamento das
+  2 redes e os novos checksums/simulação são das frentes de
+  lógica/layout, e nada se fabrica a partir dos Gerbers da codificação
+  anterior para esta especificação. Nada fabricado, comprado ou
+  publicado.
+- **Software**: comandos híbridos só nas ROMs B e C, erro limpo em A e
+  T; desenho da API em `API-HIBRIDOS-ROM-BC-DESENHO.md`, aguardando
+  aprovação de Marcelo — nada remontado.
+- **Referência de modos**: `manuais/modos-video-mc1000.png` já traz a
+  codificação vigente (TXH/MCS/RHy/CHy); é só para os manuais, sem
+  postar.
+
+## Estado em 28/12/2026 — TXH + mapa glifos/atributos no U12 + GR8/HGR8/MCS8, 2 chips (histórico, superado em 31/12/2026)
+
+Três especificações de Marcelo em 28/12/2026, implementadas localmente
+sobre a revisão fechada de 26/12/2026 (preservada em
+`historico/pre-txh-2026-12-28/`; estado intermediário TXH sem o mapa
+novo em `historico/pre-mapa-2026-12-28/`). Nada fabricado, comprado ou
+publicado. Detalhe em
+`hardware/fonte-3opcoes/logica-v3/ESQUEMATICO-3OPCOES.md`.
+
+- **TXH**: no SG4 da COL32 (A/G=0, A/S=1, INT/EXT=0), CSS=1 ativa o
+  modo híbrido — pinos de modo do MC6847 célula a célula da tabela de
+  atributos, INV pelo bit 0 do atributo, bit 7 do caractere sem efeito
+  sobre o INV. CSS=0 no SG4 e demais modos: comportamento anterior.
+  Decode `TXH=/AG80·AS80·/IE80·CSS80` só com portas reserva (U31/U32),
+  TXH na GAL B pino 13; ignora JP1 e o bit de atributo do comando
+  mágico; saída combinacional, sem estado residual. Programa antigo em
+  SG4 deve limpar CSS para o SG4 comum.
+- **Mapa novo**: glifos 128×12 = 1.536 B em `$9800–$9DFF` e atributos
+  nos últimos 512 B `$9E00–$9FFF`, um plano só, os dois no último chip
+  de 2 KiB (U12). Fonte sai do U2 (256×8 extinto, JP8 obsoleto), quatro
+  planos viram um (JP2/JP3 obsoletos), modos JP5/JP6 extintos, bits
+  PG/MAP do comando mágico ignorados. Atributo e glifo no mesmo chip
+  leem em fases (latch U8 captura ~150 ns, PHASE_EFF troca o mux de
+  endereço do U12 ~240 ns, DDc ~340–370 ns), reutilizando gates
+  reserva; código no chip de tela em paralelo com a fase atributo.
+  Tela gráfica de 6 KiB não sobrescreve mais a fonte; código em /Y2
+  também usa fonte externa.
+- **2 chips adotados** (autorização de 28/12/2026: facilitar a montagem):
+  U1 6264 fornece 6 KiB de tela `$8000–$97FF` e U12 6116 os 2 KiB de
+  glifos/atributos; saem U2 6116 e o 245 U21.
+- **GR8**: gráfico A/G=1 com bits A/S,INT/EXT=10 — CSS (paleta) por
+  um bit da TABG `$9800–$9AFF` (768 B, 1 bit por byte de tela de
+  6 KiB, bit = índice&7), sobrescrevendo os glifos por desenho
+  (recarregar a fonte ao voltar ao texto externo/TXH); sobra
+  `$9B00–$9DFF`, atributos `$9E00–$9FFF` intactos. GR8 mantém o GM
+  da COL32 com paleta pela TABG; HGR8 (11) fixa RG6 (GM=`111`) e o
+  bit da TABG seleciona entre as paletas do RG6.
+  MCS8 (01): dois bits da TABG por byte lido (byte TABG = 4 bytes
+  lidos, 1.536 B `$9800–$9DFF` na tela de 6 KiB), par
+  00=CG6 paleta 1, 01=CG6 paleta 2, 10=RG6 paleta 1, 11=RG6
+  paleta 2 (GM `011`/`111`, CSS 0/1); TABG sobrescreve os glifos,
+  atributos intactos. Nove SOIC novos no total dos modos gráficos.
+- **Placar da lógica**: 176 componentes, 242 redes, 955 pinos,
+  população única (DNP só R305–R308); simulação **167.054 casos, 0
+  falhas**; JEDEC verificado por enumeração A 4.096 + B 4.096 + estado
+  65.536, 0 divergências; checksums **C76C7 / CA20C / C91F3**.
+- **Placa**: **fechou em 29/12/2026** pela opção 3 de Marcelo
+  (ajuste maior de posicionamento): annealing dos 31 SOIC, Freerouting
+  24 passes, reparos A* e negotiated congestion da EXEC. DRC elétrico
+  zero, netlist 955/0, 5.947 trilhas/776 vias, Gerbers/BOM/pick-place
+  regenerados em `layout-4camadas/`; custo delta zero. Detalhe no
+  `LAYOUT-V3-4CAMADAS.md` e em `rodada-opcao3-a/fechar2/`. O relato
+  abaixo é o estado anterior ao fechamento.
+  O placement recebido dos SOIC novos era fisicamente inválido (coluna
+  oeste com espaçamento de 7 mm sobrepunha corpos/pads SOIC-16 e U41
+  saía do contorno); com a autorização de Marcelo de 28/12/2026
+  20:33, U33–U41 e C43–C51 foram reposicionados em vagas reais
+  (`common_3op.py`: U33 ex-U21, U34/U35/U38 no topo da área ex-U2,
+  U36 oeste sob o U12, U37/U39 leste baixo, U40/U41 faixa norte).
+  Netlist da placa **955 pinos, 0 divergências**. Melhor estado
+  incremental (`layout-4camadas/inc-astar-seq.kicad_pcb`, também em
+  `vram2-3op.kicad_pcb`): **205 conexões abertas** (GND 40, +5V 32,
+  sinal 133) em 105 redes, DRC com clearance 8, copper-edge 1,
+  sliver 2, unconnected 242 (restante silk/courtyard/lib). Sem
+  Gerbers, BOM de placa ou pick-place novos — não fabricar.
+  Freerouting 1.9 completo (60 e 40 passes) foi morto duas vezes por
+  restart do ambiente antes de gerar o SES; 2.1 não terminou o
+  pass 1 em >12 min. A* sequencial com checkpoint por conexão é a
+  rota retomável (`astar_delta.py`, `inc_transform.py`,
+  `rip_under_new.py`, `slot_search.py`); fusão paralela em três
+  partes gerou 499 clearances e foi descartada
+  (`inc-merge-conflitos.kicad_pcb`). Placa fechada anterior no
+  histórico pré-TXH.
+- **Decisões pendentes**: remover ou manter os headers obsoletos
+  JP2/JP3/JP5/JP6/JP8 numa próxima revisão; conferências no exemplar e
+  osciloscópio das fases no protótipo; fabricação/compra/publicação só
+  com aprovação expressa.
+
+
 ## Estado em 26/12/2026 — placa única, três opções, lógica v3 (partição 4+2+2)
 
 Conceito nomeado e especificado em 25/12/2026 e projetado no mesmo dia;
@@ -168,3 +287,17 @@ R301–R304 (R305–R308 DNP, único DNP da placa).
 - Fabricação e compra só com aprovação expressa.
 
 Preparado por Marcelo Coelho Silva.
+
+## Premissa de montagem — 28/12/2026
+
+Decisão de Marcelo, esclarecida no mesmo dia: montagem híbrida.
+As placas serão montadas em casa, mas o que já puder vir montado
+junto à confecção da placa será bem-vindo. Premissa vigente para
+VRAM2, VRAM2-HDL, PEN1000 e PL48: serviço de montagem SMT do
+fabricante da placa para o que ele montar bem e barato — inclusive
+encapsulamentos difíceis à mão, se o custo compensar, declarado
+caso a caso — e o restante montado em casa, com encapsulamentos
+soldáveis e inspecionáveis à mão, ferro e lupa. QFN continua
+desfavorecido para bancada, mas pode entrar se vier montado de
+fábrica e aprovação dele; BGA e peças que
+exijam refluxo em casa ficam fora, salvo decisão expressa.

@@ -1,19 +1,38 @@
 #!/usr/bin/env python3
-"""Netlist da VRAM2 tres opcoes de fonte externa (placa unica) - v3 particao 4+2+2.
+"""Netlist da VRAM2 - TXH + mapa glifos/atributos no U12 + RH/CH/MCS, 2 chips (31/12/2026).
 
-v3 (26/12/2026, especificacao de Marcelo 03:13 + pergunta 03:15): tres
-chips de VRAM sempre populados. U1 fornece 4 KiB de tela ($8000-$8FFF,
-/Y0+/Y1), U2 2 KiB de tela ($9000-$97FF, /Y2) = 6 KiB lidos pelo MC6847;
-U12 2 KiB de extensao ($9800-$9FFF, /Y3), nao lido pelo MC6847, com a
-tabela de atributos (4 planos de 512 B; modo 10 plano unico no topo).
-Alocacao adotada (b): a fonte externa mora no U2 ($9000-$97FF, area livre
-em modo texto, cujo texto ocupa 512 B em $8000-$81FF no U1) e o atributo
-na extensao U12: codigo (U1), atributo (U12) e linha da fonte (U2) sao
-lidos em paralelo na celula, sem duas fases. U1 concreto: 6264 DIP-28
-usando metade (A12=GND, fornece 4 KiB; 6232/HM6232 nao e SRAM DIP-28
-padrao, ver ESQUEMATICO-3OPCOES.md). I/O de tela em Dp (D'); DDm recebe
-pela placa-mae, como na v2. Populacao unica (sem DNP de opcao; so o
-preset alternativo R305-R308). Ver ESQUEMATICO-3OPCOES.md.
+Especificacoes de Marcelo (28/12/2026): (1) TXH: no SG4 da COL32
+(A/G=0,A/S=1,INT/EXT=0), CSS=1 ativa o modo hibrido -- pinos de modo
+do MC6847 celula a celula da tabela de atributos, INV=bit0 do atributo
+(bit7 do caractere sem efeito sobre o INV); CSS=0 no SG4 e demais
+modos, comportamento anterior. (2) Mapa: glifos 128x12=1.536 B no
+inicio do ultimo chip de 2 KiB ($9800-$9DFF) e atributos nos ultimos
+512 B ($9E00-$9FFF), um plano so. (3) Autorizado 2 chips se facilitar
+e simplificar -- adotado: U1 6264 fornece 6 KiB de tela ($8000-$97FF,
+/Y0+/Y1+/Y2, A11/A12 da GAL A) e U12 6116 2 KiB glifos+atributos
+($9800-$9FFF, /Y3, nao lido pelo MC6847). Saem U2 6116 e U21 245.
+Codigo (U1) le em paralelo com a fase atributo do U12; atributo e
+glifo estao no mesmo chip: fases como na dividida da v2 -- atributo
+capturado no latch U8 a ~150 ns, mux de endereco do U12 (U13-U15)
+troca para o glifo a ~240 ns (PHASE_EFF), byte de pontos em DDc a
+~340-370 ns. Formato unico 128x12 (256x8 extinto, JP8 obsoleto),
+modos JP5/JP6 e planos JP2/JP3 obsoletos (um plano so), bits PG/MAP
+do comando magico ignorados. TXH ignora JP1/ATTR_EN e o bit de
+atributo do comando magico; fonte por celula alfa-externa do
+atributo se FONT_EN ligado. Reconstrucao 31/12/2026 (especificacao vigente de Marcelo):
+TXH %010xxx1x; graficos normais %100xxxxx; MCS %101xxxxx (TABG
+2 bits/byte lido, 1o bit do par CG6/RG6, 2o paleta); RHy %110xxxxx
+(RH1/2/3/6, GM dos RG 001/011/101/111) e CHy %111xxxxx (CH1/2/3/6,
+GM dos CG 000/010/100/110), os dois com TABG 1 bit/byte lido
+selecionando a paleta (CSS) e GM vindo da COL32, sem forcar GM.
+Sinal RHCH=AG80*AS80 cobre RH e CH. No MCS, GM forcado
+GM2=GM1=1, GM0=bit alto do par (0=CG6 GM=110, 1=RG6 GM=111),
+CSS=bit baixo; GM_FORCE so no MCS. TABG RH/CH em $9800-$9AFF
+(768 B, 1 bit por byte de tela, byte da TABG = 8 bytes de tela,
+bit = indice&7) e TABG MCS em $9800-$9DFF (1536 B, byte da TABG
+= 4 bytes lidos), sobrescrevendo os glifos por desenho; atributos
+$9E00-$9FFF intactos.
+Ver ESQUEMATICO-3OPCOES.md.
 """
 # ref: (value, footprint_lib, footprint_name, {pin: net}, dnp, desc)
 COMPS = {}
@@ -50,29 +69,24 @@ C("J2", "Pinos torneados 2x20 (mae MC6847)", DIP, "DIP-40_W15.24mm", j2m,
 C("J2S", "Soquete torneado DIP40 (MC6847)", DIP, "DIP-40_W15.24mm_Socket", j2s,
   desc="Soquete do MC6847 face cima, deslocado +2,54x +2,54y dos pinos torneados")
 
-# ---- U1 6264 metade 4KiB tela / U2 6116 2KiB tela+fonte ----
-C("U1", "6264 SRAM metade 4KiB tela (soquete DIP28, A12=GND)", DIP, "DIP-28_W15.24mm_Socket", {
- 1:None,2:"GND",3:"Ap7",4:"Ap6",5:"Ap5",6:"Ap4",7:"Ap3",8:"Ap2",9:"Ap1",10:"Ap0",
+# ---- U1 6264 6KiB tela (2 chips: U1 tela + U12 glifos/atributos) ----
+C("U1", "6264 SRAM 6KiB tela (soquete DIP28)", DIP, "DIP-28_W15.24mm_Socket", {
+ 1:None,2:"A12_64",3:"Ap7",4:"Ap6",5:"Ap5",6:"Ap4",7:"Ap3",8:"Ap2",9:"Ap1",10:"Ap0",
  11:"Dp0",12:"Dp1",13:"Dp2",14:"GND",15:"Dp3",16:"Dp4",17:"Dp5",18:"Dp6",19:"Dp7",
  20:"GND",21:"Ap10",22:"nWE",23:"A11_64",24:"Ap9",25:"Ap8",26:"CS2_64",27:"nWE64",28:"+5V"},
- desc="Fornece 4 KiB $8000-$8FFF (/Y0+/Y1); A12 fixo 0, outra metade inacessivel")
-C("U2", "6116 SRAM 2KiB tela/fonte (soquete)", DIP, "DIP-24_W15.24mm_Socket", {
- 1:"UA7",2:"UA6",3:"UA5",4:"UA4",5:"UA3",6:"UA2",7:"UA1",8:"UA0",9:"FIO0",10:"FIO1",
- 11:"FIO2",12:"GND",13:"FIO3",14:"FIO4",15:"FIO5",16:"FIO6",17:"FIO7",18:"nCS_U2",
- 19:"UA10",20:"nWE",21:"nWE_U2",22:"UA9",23:"UA8",24:"+5V"},
- desc="Tela $9000-$97FF (/Y2, I/O via 245 U21 p/ Dp) e fonte externa $9000-$97FF (I/O FIO->FONT); endereco UA via mux U13-U15 (Ap x FA); /OE=/WE")
+ desc="Fornece 6 KiB $8000-$97FF (/Y0+/Y1+/Y2); A11/A12 da GAL A (/Y1//Y2), CS2=/Y3 inativo; 2 KiB do 6264 inacessiveis")
 
 # ---- U3 GAL controle A / U22 GAL controle B / U4 GAL estado ----
 C("U3", "ATF22V10C GAL controle A (soquete DIP24 estreito)", DIP, "DIP-24_W7.62mm_Socket", {
- 1:"nY1",2:"nY2",3:"nY3",4:"nWE",5:"nWE_D",6:"FONT_ADDR_U2",7:"U12_EN",8:"GND",
- 9:"GND",10:"GND",11:"GND",12:"GND",13:"GND",14:"A11_64",15:None,
- 16:"CS2_64",17:"nWE64",18:"nCS_U2",19:"nWE_U2",20:None,21:"DIR245",22:"nCS_U12",
- 23:"nWE_U12",24:"+5V"}, desc="gal-controle-a.pld/.jed v3; entradas 8-11,13 reserva aterradas; saidas 15,20 reserva sempre 0, sem ligacao")
+ 1:"nY1",2:"nY2",3:"nY3",4:"nWE",5:"nWE_D",6:"GND",7:"U12_EN",8:"GND",
+ 9:"GND",10:"GND",11:"GND",12:"GND",13:"GND",14:"A11_64",15:"A12_64",
+ 16:"CS2_64",17:"nWE64",18:None,19:None,20:None,21:"DIR245",22:"nCS_U12",
+ 23:"nWE_U12",24:"+5V"}, desc="gal-controle-a.pld/.jed 2 chips; A11/A12/CS2 do 6264 6KiB; entradas 6,8-11,13 reserva; saidas 18,19,20 reserva sempre 0")
 C("U22", "ATF22V10C GAL controle B (soquete DIP24 estreito)", DIP, "DIP-24_W7.62mm_Socket", {
- 1:"MODE0",2:"MODE1",3:"ATTR_EN",4:"FONT_EN",5:"FONT_SEL_RAW",6:"nY3",7:"nY2",
- 8:"PG0",9:"PG1",10:"Ap9",11:"Ap10",12:"GND",13:"GND",14:"FONT_SEL",15:"FONT_ADDR_U2",
- 16:None,17:"U12_EN",18:"A9_NF",19:"A10_NF",20:None,21:"ATTR_EFF",
- 22:None,23:None,24:"+5V"}, desc="gal-controle-b.pld/.jed v3; entrada 13 reserva aterrada; saidas 16,20,22,23 reserva sempre 0, sem ligacao")
+ 1:"PHASE_EFF",2:"RHCH",3:"ATTR_EN",4:"FONT_EN",5:"FONT_SEL_RAW",6:"nY3",7:"nY2",
+ 8:"nMCS",9:"IE80",10:"Ap9",11:"Ap10",12:"GND",13:"TXH",14:"FONT_SEL",15:"FONT_ADDR_U12",
+ 16:"MCS",17:"U12_EN",18:"A9_NF",19:"A10_NF",20:None,21:"ATTR_EFF_RAW",22:"GM_FORCE",23:None,
+ 23:None,24:"+5V"}, desc="gal-controle-b.pld/.jed TXH+mapa+RH/CH/MCS; pino1 PHASE_EFF, pino2 RHCH, pino8 nMCS, pino13 TXH, pino16 MCS, pino22 GM_FORCE (so MCS); pino9 IE80 sem uso nas equacoes, rede mantida")
 C("U4", "ATF22V10C GAL estado (soquete DIP24 estreito)", DIP, "DIP-24_W7.62mm_Socket", {
  1:"nWE",2:"REGION_IN",3:"Dp7",4:"Dp6",5:"Dp5",6:"Dp4",7:"Dp3",8:"Dp2",9:"Dp1",
  10:"Dp0",11:"GND",12:"GND",13:"GND",14:"S0",15:"S1",16:"ATTR_Q",17:"PG0_Q",
@@ -82,22 +96,16 @@ C("U4", "ATF22V10C GAL estado (soquete DIP24 estreito)", DIP, "DIP-24_W7.62mm_So
 # ---- U5/U6 74HCT157 mux de modo (SOIC), selecao ATTR_EFF ----
 C("U5", "74HCT157 mux modo SOIC", SO, SOIC16, {
  1:"ATTR_EFF",2:"AG80",3:"ATB7",4:"AG_C",5:"AS_SRC",6:"ATB6",7:"AS_C",8:"GND",
- 9:"IE_C",10:"ATB5",11:"IE80",12:"GM0_C",13:"ATB4",14:"GM0_80",15:"GND",16:"+5V"})
+ 9:"IE_C",10:"ATB5",11:"IE80",12:"GM0_MUX",13:"ATB4",14:"GM0_80",15:"GND",16:"+5V"})
 C("U6", "74HCT157 mux modo SOIC", SO, SOIC16, {
- 1:"ATTR_EFF",2:"GM1_80",3:"ATB3",4:"GM1_C",5:"GM2_80",6:"ATB2",7:"GM2_C",8:"GND",
- 9:"CSS_C",10:"ATB1",11:"CSS80",12:"INV_C",13:"ATB0",14:"INV_NF",15:"GND",16:"+5V"})
-# INV_C = ATTR_EFF ? ATB0 : INV_NF (v2: INV_NF mascara Dp7 so na celula de fonte 256)
+ 1:"ATTR_EFF",2:"GM1_80",3:"ATB3",4:"GM1_MUX",5:"GM2_80",6:"ATB2",7:"GM2_MUX",8:"GND",
+ 9:"CSS_MUX",10:"ATB1",11:"CSS80",12:"INV_C",13:"ATB0",14:"Dp7",15:"GND",16:"+5V"})
+# INV_C = ATTR_EFF ? ATB0 : Dp7 (128 glifos: bit7 e o inverso sem atributo)
 
-# ---- U7/U21 74HCT245 (SOIC, sempre populados) ----
-# U7: atributo U12 <-> Dp, /G=/Y3 (CPU no topo). U21: tela/fonte U2 <-> Dp,
-# /G=/Y2 (tela/CPU em $9000-$97FF; fora de /Y2 o U2 le fonte isolado em FIO).
+# ---- U7 74HCT245 (SOIC): glifos/atributo U12 <-> Dp, /G=/Y3 ----
 u7 = {1:"DIR245",10:"GND",19:"nY3",20:"+5V"}
 for i in range(8): u7[2+i] = f"Dp{i}"; u7[18-i] = f"AT{i}"
-C("U7", "74HCT245 acesso CPU U12 atributo SOIC", SO, SOIC20, u7)
-u21 = {1:"DIR245",10:"GND",19:"nY2",20:"+5V"}
-for i in range(8): u21[2+i] = f"Dp{i}"; u21[18-i] = f"FIO{i}"
-C("U21", "74HCT245 tela/CPU U2 SOIC", SO, SOIC20, u21,
-  desc="Sempre populado; isola FIO de Dp durante a leitura da fonte")
+C("U7", "74HCT245 acesso CPU U12 glifos/atributo SOIC", SO, SOIC20, u7)
 
 # ---- U8 74HCT574 latch atributo (SOIC, sempre populado, ATB=ATL direto) ----
 u8 = {1:"GND",10:"GND",11:"CLK574",20:"+5V"}
@@ -116,15 +124,15 @@ C("U23", "74HCT14 Schmitt atrasos nMS/clock161 SOIC", SO, SOIC14, {
  desc="CLK161 = NOT /HS (borda de subida no fim da linha ativa)")
 
 # ---- U10/U28 74HCT86 XOR fase/captura (SOIC) ----
-C("U10", "74HCT86 XOR captura SOIC", SO, SOIC14, {
- 1:"DA0_D150",2:"DA0_D240",3:"CLK_DA",4:"GND",5:"GND",6:None,
- 7:"GND",8:None,9:"GND",10:"GND",11:"nATTR_EFF",12:"+5V",
+C("U10", "74HCT86 XOR captura/fase SOIC", SO, SOIC14, {
+ 1:"DA0_D150",2:"DA0_D240",3:"CLK_DA",4:"DA0",5:"DA0_D240",6:"ATTR_PHASE",
+ 7:"GND",8:"FONT_PHASE",9:"+5V",10:"ATTR_PHASE",11:"nATTR_EFF",12:"+5V",
  13:"ATTR_EFF",14:"+5V"},
- desc="CLK_DA pulso captura; v3 sem fases: 2 gates reserva")
+ desc="CLK_DA captura; ATTR_PHASE=DA0 XOR DA0_D240, FONT_PHASE=NOT ATTR_PHASE (fases atributo/glifo no U12)")
 C("U28", "74HCT86 XOR janela nMS SOIC", SO, SOIC14, {
- 1:"GND",2:"GND",3:None,4:"nMS_D150",5:"nMS_D240",6:"MS_PULSE",
- 7:"GND",8:None,9:"GND",10:"GND",11:"Y3A",12:"+5V",13:"nY3",14:"+5V"},
- desc="MS_PULSE captura pos-concessao; Y3A=NOT /Y3; 2 gates reserva (v3 sem fases)")
+ 1:"nMS",2:"nMS_D240",3:"MS_WIN",4:"nMS_D150",5:"nMS_D240",6:"MS_PULSE",
+ 7:"GND",8:"nMS_WIN",9:"+5V",10:"MS_WIN",11:"Y3A",12:"+5V",13:"nY3",14:"+5V"},
+ desc="MS_WIN janela pos-/MS mascara a fase; MS_PULSE recaptura; Y3A=NOT /Y3")
 
 # ---- U11 74HCT161 contador de linha (SOIC) ----
 C("U11", "74HCT161 contador linha SOIC", SO, SOIC16, {
@@ -133,13 +141,13 @@ C("U11", "74HCT161 contador linha SOIC", SO, SOIC16, {
  desc="/CLR=/FS assincrono, /LOAD=RP sincrono, preset PRE3-0=0000 (R301-308)")
 
 # ---- U12 6116 extensao atributo (DIP24 soquete, sempre populado) ----
-C("U12", "6116 SRAM 2KiB extensao atributo (soquete)", DIP, "DIP-24_W15.24mm_Socket", {
- 1:"Ap7",2:"Ap6",3:"Ap5",4:"Ap4",5:"Ap3",6:"Ap2",7:"Ap1",8:"Ap0",9:"AT0",10:"AT1",
+C("U12", "6116 SRAM 2KiB glifos/atributos (soquete)", DIP, "DIP-24_W15.24mm_Socket", {
+ 1:"UA7_F",2:"UA6_F",3:"UA5_F",4:"UA4_F",5:"UA3_F",6:"UA2_F",7:"UA1_F",8:"UA0_F",9:"AT0",10:"AT1",
  11:"AT2",12:"GND",13:"AT3",14:"AT4",15:"AT5",16:"AT6",17:"AT7",18:"nCS_U12",
- 19:"A10_NF",20:"nWE",21:"nWE_U12",22:"A9_NF",23:"Ap8",24:"+5V"},
- desc="Extensao $9800-$9FFF (/Y3), nao lido pelo MC6847; atributo 4x512B, endereco Ap0-8+A9_NF/A10_NF direto, sem mux")
+ 19:"UA10_F",20:"nWE",21:"nWE_U12",22:"UA9_F",23:"UA8_F",24:"+5V"},
+ desc="Ultimo chip $9800-$9FFF (/Y3), nao lido pelo MC6847; glifos 128x12 $9800-$9DFF + atributos $9E00-$9FFF; endereco UA via mux U13-U15 (atributo/CPU x glifo)")
 
-# ---- U13-U15 mux endereco U2 (157 SOIC, S=FONT_ADDR_U2) ----
+# ---- U13-U15 mux endereco U12 (157 SOIC, S=FONT_ADDR_U12) ----
 def mux157(ref, sel, chans, dnp=False, desc="", gen="GND"):
     # chans: lista de 4 (A, B, Y); gen = rede do /G (pino 15)
     p = {1:sel, 8:"GND", 15:gen, 16:"+5V"}
@@ -148,18 +156,18 @@ def mux157(ref, sel, chans, dnp=False, desc="", gen="GND"):
         p[pa]=a; p[pb]=b; p[py]=y
     C(ref, "74HCT157 mux SOIC", SO, SOIC16, p, dnp=dnp, desc=desc)
 
-mux157("U13","FONT_ADDR_U2",[("Ap0","Dp0","UA0"),("Ap1","Dp1","UA1"),
-       ("Ap2","Dp2","UA2"),("Ap3","Dp3","UA3")],desc="Endereco U2 A0-3: tela Ap x fonte codigo")
-mux157("U14","FONT_ADDR_U2",[("Ap4","Dp4","UA4"),("Ap5","Dp5","UA5"),
-       ("Ap6","Dp6","UA6"),("Ap7","FA7","UA7")],desc="Endereco U2 A4-7 (B=FA4-7)")
-mux157("U15","FONT_ADDR_U2",[("Ap8","FA8","UA8"),("Ap9","FA9","UA9"),
-       ("Ap10","FA10","UA10"),("GND","GND",None)],desc="Endereco U2 A8-10: tela Ap x fonte FA8-10 + reserva")
+mux157("U13","FONT_ADDR_U12",[("Ap0","Dp0","UA0_M"),("Ap1","Dp1","UA1_M"),
+       ("Ap2","Dp2","UA2_M"),("Ap3","Dp3","UA3_M")],desc="Endereco U12 A0-3: atributo/CPU Ap x glifo codigo7 (UA*_M, RH/CH sobrescreve)")
+mux157("U14","FONT_ADDR_U12",[("Ap4","Dp4","UA4_M"),("Ap5","Dp5","UA5_M"),
+       ("Ap6","Dp6","UA6_M"),("Ap7","LIN0","UA7_M")],desc="Endereco U12 A4-7 (B=Dp4-6,LIN0)")
+mux157("U15","FONT_ADDR_U12",[("Ap8","LIN1","UA8_M"),("A9_NF","LIN2","UA9_M"),
+       ("A10_NF","LIN3","UA10_M"),("GND","GND",None)],desc="Endereco U12 A8-10: A9/A10_NF (CPU Ap9/10, varredura 1/1 plano $9E00) x LIN1-3")
 
 # ---- U16/U17 mux DD (157 SOIC, S=FONT_SEL): A=DDm, B=FONT, Y=DDc ----
 mux157("U16","FONT_SEL",[(f"DDm{i}",f"FONT{i}",f"DDc{i}") for i in range(4)],
-       desc="Mux DD bits 0-3; /G=nG_DD (branco linhas fora do glifo 256)", gen="nG_DD")
+       desc="Mux DD bits 0-3; /G=GND (128x12 sem branco)")
 mux157("U17","FONT_SEL",[(f"DDm{i}",f"FONT{i}",f"DDc{i}") for i in range(4,8)],
-       desc="Mux DD bits 4-7; /G=nG_DD", gen="nG_DD")
+       desc="Mux DD bits 4-7; /G=GND")
 
 # (v3: U18-U20 mux do U12 eliminados; U12 endereca direto)
 # ---- U24 74HCT32 OR / U25 74HCT00 NAND / U26,U27,U29 74HCT08 AND (SOIC) ----
@@ -172,8 +180,8 @@ def gates14(ref, value, gs, desc=""):
     C(ref, value, SO, SOIC14, p, desc=desc)
 
 gates14("U24","74HCT32 OR SOIC",[("CLK_DA","MS_PULSE","CLK574"),
-        ("ALPHA_A","ALPHA_B","ALPHA"),("MODE0","MODE1","MODE_OR"),
-        ("GND","GND",None)],desc="CLK574, ALPHA, MODE_OR + reserva (v3)")
+        ("ALPHA_A","ALPHA_B","ALPHA"),("nAG80","AS80","MCS_N1"),
+        ("MCS_N1","nIE80","nMCS")],desc="CLK574, ALPHA; nMCS=NOT(AG80*/AS80*IE80) via NOR (MCS=%101xxxxx)")
 gates14("U25","74HCT00 NAND inversoes SOIC",[("ATB7","ATB7","nATB7"),
         ("ATB6","ATB6","nATB6"),("AG80","AG80","nAG80"),
         ("AS_SRC","AS_SRC","nAS_SRC")],desc="Inversoes p/ selecao FONT_SEL")
@@ -182,41 +190,72 @@ gates14("U26","74HCT08 AND SOIC",[("ATB5","nATB7","ALPHA_ATTR1"),
         ("ALPHA_80_1","nAS_SRC","ALPHA_80")],desc="Celula alfanumerica externa")
 gates14("U27","74HCT08 AND SOIC",[("ATTR_EFF","ALPHA_ATTR","ALPHA_A"),
         ("nATTR_EFF","ALPHA_80","ALPHA_B"),("ALPHA","FONT_EN","FONT_SEL1"),
-        ("FONT_SEL1","MODE_OR","FONT_SEL_RAW")],desc="FONT_SEL_RAW = FONT_EFF AND ALPHA; FONT_SEL efetivo na GAL B (mascara /Y2)")
+        ("FONT_SEL1","+5V","FONT_SEL_RAW")],desc="FONT_SEL_RAW = FONT_EN AND ALPHA (sem modos, sem mascara /Y2: glifo no U12)")
 gates14("U29","74HCT08 AND SOIC",[("Ap10","Ap9","REGION1"),
-        ("REGION1","Y3A","REGION_IN"),("GND","GND",None),
-        ("FMT8","LIN3","BLANK")],desc="REGION_IN; BLANK=FMT8 e linha>=8 (v3, todos os modos) + reserva")
+        ("REGION1","Y3A","REGION_IN"),("FONT_PHASE","nMS_WIN","PHASE_EFF"),
+        ("ATTR_EFF1","nMCS","ATTR_EFF")],desc="REGION_IN; PHASE_EFF; ATTR_EFF suprimido RH/CH/MCS")
 
-# ---- v2: U30 mux FA7-10 (S=FMT8) / U31 AND / U32 NAND (SOIC) ----
-# FMT8=0 (128x12): FA7-10 = LIN0-3 (endereco v1 linha*128+codigo7)
-# FMT8=1 (256):    FA7-10 = Dp7,LIN0,LIN1,LIN2 (linha*256+codigo8)
-mux157("U30","FMT8",[("LIN0","Dp7","FA7"),("LIN1","LIN0","FA8"),
-       ("LIN2","LIN1","FA9"),("LIN3","LIN2","FA10")],
-       desc="v2: FA7-10 formato fonte (JP8); FA0-6=Dp0-6 direto")
-gates14("U31","74HCT08 AND SOIC",[("GND","GND",None),
-        ("GND","GND",None),("GND","GND",None),
-        ("Dp7","nFONT_FMT8","INV_NF")],
-        desc="v3: so INV_NF (256x6/dividida extinta, sem M10/T6) + 3 reservas")
-gates14("U32","74HCT00 NAND SOIC",[("GND","GND",None),
-        ("FONT_SEL","BLANK","nG_DD"),("FONT_SEL","FMT8","nFONT_FMT8"),
-        ("GND","GND",None)],
-        desc="nG_DD=/G mux DD (branco), mascara INV, + 2 reservas (v3)")
+# ---- U30 mux RH/CH (157 SOIC, S=RHCH) / U31 AND / U32 NAND ----
+# FA7-10 = LIN0-3 direto nos mux U14/U15. No RH/CH, U30
+# sobrescreve UA8-10 com o endereco TABG alto e CSS_TA com o bit TABG.
+mux157("U30","RHCH",[("UA8_M","A11_64","UA8"),("UA9_M","A12_64","UA9"),
+       ("UA10_M","GND","UA10"),("CSS_MUX","TABG_BIT","CSS_TA")],
+       desc="RH/CH: UA8=A11_64 UA9=A12_64 UA10=0 (TABG $9800-$9AFF), CSS_TA=TABG_BIT (paleta); GM da COL32, sem forcar")
+gates14("U31","74HCT08 AND SOIC",[("nAG80","AS80","TXH1"),
+        ("nIE80","CSS80","TXH2"),("TXH2","TXH1","TXH"),
+        ("ATTR_EFF_RAW","nRHCH","ATTR_EFF1")],
+        desc="TXH=/AG80*AS80*/IE80*CSS80 (%010xxx1x); ATTR_EFF suprimido no RH/CH (GM da COL32, CSS da TABG)")
+gates14("U32","74HCT00 NAND SOIC",[("IE80","IE80","nIE80"),
+        ("AG80","AS80","nRHCH_1"),("nRHCH_1","nRHCH_1","RHCH"),
+        ("RHCH","RHCH","nRHCH")],
+        desc="nIE80 p/ TXH; RHCH=AG80*AS80 (RH %110xxxxx e CH %111xxxxx, mesmo decode TABG/CSS), nRHCH")
+# ---- RH/CH: U33 mux 8:1 bit TABG + U34/U35 mux endereco TABG ----
+C("U33", "74HCT151 mux 8:1 bit TABG SOIC", SO, SOIC16, {
+ 1:"Ap1",2:"Ap2",3:"Ap0",4:"AT3",5:"AT2",6:"AT1",7:"AT0",8:"GND",
+ 9:None,10:None,11:"TABG_BIT",12:"AT7",13:"AT6",14:"AT5",15:"AT4",16:"+5V"},
+ desc="TABG_BIT = AT[Ap0-2] (bit indice&7 do byte TABG); /G pino7=GND, saidas Y/W")
+mux157("U34","RHCH",[("UA0_M","Ap3","UA0"),("UA1_M","Ap4","UA1"),
+       ("UA2_M","Ap5","UA2"),("UA3_M","Ap6","UA3")],
+       desc="RH/CH: UA0-3=Ap3-6 (TABG indice>>3)")
+mux157("U35","RHCH",[("UA4_M","Ap7","UA4"),("UA5_M","Ap8","UA5"),
+       ("UA6_M","Ap9","UA6"),("UA7_M","Ap10","UA7")],
+       desc="RH/CH: UA4-7=Ap7-10 (TABG indice>>3)")
+# ---- MCS: U36 153 pares TABG + U37-U41 mux endereco/modo ----
+C("U36", "74HCT153 mux duplo 4:1 pares TABG SOIC", SO, SOIC16, {
+ 1:"GND",2:"GND",3:"MCS_CSS",4:"AT6",5:"AT4",6:"AT2",7:"AT0",8:"GND",
+ 9:"MCS_GM0",10:"AT7",11:"AT5",12:"AT3",13:"AT1",14:"Ap0",15:"Ap1",16:"+5V"},
+ desc="MCS_CSS=AT[2*(indice&3)] (2o bit do par, paleta), MCS_GM0=AT[2*(indice&3)+1] (1o bit, 0=CG6 1=RG6); select Ap0/Ap1, /G=GND")
+mux157("U37","MCS",[("UA0","Ap2","UA0_F"),("UA1","Ap3","UA1_F"),
+       ("UA2","Ap4","UA2_F"),("UA3","Ap5","UA3_F")],
+       desc="MCS: UA0-3=Ap2-5 (TABG indice>>2)")
+mux157("U38","MCS",[("UA4","Ap6","UA4_F"),("UA5","Ap7","UA5_F"),
+       ("UA6","Ap8","UA6_F"),("UA7","Ap9","UA7_F")],
+       desc="MCS: UA4-7=Ap6-9")
+mux157("U39","GM_FORCE",[("GM0_MUX","GM0_IN","GM0_C"),("GM1_MUX","+5V","GM1_C"),
+       ("GM2_MUX","+5V","GM2_C"),("CSS_TA","CSS_IN","CSS_C")],
+       desc="GM_FORCE so no MCS: GM0=GM0_IN (CG6 110/RG6 111), GM1=GM2=+5V, CSS=CSS_IN; fora, GM do mux U5/U6 e CSS_TA")
+mux157("U41","MCS",[("TABG_BIT","MCS_CSS","CSS_IN"),("+5V","MCS_GM0","GM0_IN"),
+       ("GND","GND",None),("GND","GND",None)],
+       desc="S=MCS: CSS_IN=MCS_CSS, GM0_IN=MCS_GM0 do par TABG; lado A (TABG_BIT/+5V) sem uso, pois GM_FORCE so liga no MCS")
+mux157("U40","MCS",[("UA8","Ap10","UA8_F"),("UA9","A11_64","UA9_F"),
+       ("UA10","A12_64","UA10_F"),("GND","GND",None)],
+       desc="MCS: UA8=Ap10 UA9=A11_64 UA10=A12_64 (TABG $9800-$9DFF)")
 
 # ---- Jumpers ----
 PH = "Connector_PinHeader_2.54mm"
 PH3 = "PinHeader_1x03_P2.54mm_Vertical"
 PH2 = "PinHeader_1x02_P2.54mm_Vertical"
 C("JP1", "ATTR_EN 1-2 ON 2-3 AUTO", PH, PH3, {1:"+5V",2:"ATTR_EN",3:"ATTR_Q"})
-C("JP2", "PG0 1-2 =1 2-3 AUTO", PH, PH3, {1:"+5V",2:"PG0",3:"PG0_Q"})
-C("JP3", "PG1 1-2 =1 2-3 AUTO", PH, PH3, {1:"+5V",2:"PG1",3:"PG1_Q"})
+C("JP2", "PG0 OBSOLETO (um plano so) nao usar", PH, PH3, {1:"+5V",2:"PG0",3:"PG0_Q"})
+C("JP3", "PG1 OBSOLETO (um plano so) nao usar", PH, PH3, {1:"+5V",2:"PG1",3:"PG1_Q"})
 C("JP4", "AS 1-2 porta80 2-3 Dp7", PH, PH3, {1:"AS80",2:"AS_SRC",3:"Dp7"})
-C("JP5", "MODE0 shunt=1 sem=0", PH, PH2, {1:"+5V",2:"MODE0"},
-  desc="Modo: JP6/JP5 00 base, 01 um-ou-outro, 10 plano unico, 11 completo (v3)")
-C("JP6", "MODE1 shunt=1 sem=0", PH, PH2, {1:"+5V",2:"MODE1"})
+C("JP5", "MODE0 OBSOLETO nao usar", PH, PH2, {1:"+5V",2:"MODE0"},
+  desc="Modos 00/01/10/11 extintos no mapa glifos/atributos U12; header mantido, sem shunt")
+C("JP6", "MODE1 OBSOLETO nao usar", PH, PH2, {1:"+5V",2:"MODE1"})
 C("JP7", "FONT_EN 1-2 ON 2-3 AUTO", PH, PH3, {1:"+5V",2:"FONT_EN",3:"FONT_Q"},
   desc="Sem shunt = fonte desligada (pull-down R9)")
-C("JP8", "FMT8 shunt=256 sem=128x12", PH, PH2, {1:"+5V",2:"FMT8"},
-  desc="Formato fonte: shunt=256x8, sem=128x12, todos os modos (pull-down R15)")
+C("JP8", "FMT8 OBSOLETO (128x12 unico) nao usar", PH, PH2, {1:"+5V",2:"FMT8"},
+  desc="256x8 extinto; header mantido, sem shunt")
 
 # ---- Resistores 0805 ----
 R = ("Resistor_SMD", "R_0805_2012Metric")
@@ -229,8 +268,8 @@ for ref, val, a, b in [("R1","10k","ATTR_EN","GND"),("R2","10k","PG0","GND"),
     ("R14","1.3k","nMS_D150","nMS_RC2"),("R15","10k","FMT8","GND")]:
     C(ref, val, R[0], R[1], {1:a, 2:b})
 for i in range(8):
-    C(f"R21{i+1}", "0R FONT de FIO (U2 fonte)", R[0], R[1], {1:f"FIO{i}", 2:f"FONT{i}"},
-      desc="FONT=FIO sempre (v3 alocacao b); R201-R208 da v2 eliminados")
+    C(f"R21{i+1}", "0R FONT de AT (U12 glifo)", R[0], R[1], {1:f"AT{i}", 2:f"FONT{i}"},
+      desc="FONT=AT na fase glifo (byte do U12); na fase atributo AT e atributo, mux DD nao seleciona")
 for i in range(8):  # pull-downs: FONT/AT nunca flutuam (SRAM deselecionada)
     C(f"R40{i+1}", "10k pull-down FONT", R[0], R[1], {1:f"FONT{i}", 2:"GND"})
     C(f"R41{i+1}", "10k pull-down AT", R[0], R[1], {1:f"AT{i}", 2:"GND"})
@@ -257,7 +296,7 @@ for i in range(11, 30):  # C21-C39: desacoplamento de U11-U29
         continue  # v3: U18-U20 eliminados, sem C28-C30
     C(f"C{i+10}", "100nF desacoplamento", CS[0], CS[1], {1:"+5V", 2:"GND"},
       desc=f"Desacoplamento U{i}")
-for i in (30, 31, 32):  # v2: C40-C42 desacoplamento U30-U32
+for i in (30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41):  # C40-C51 U30-U41
     C(f"C{i+10}", "100nF desacoplamento", CS[0], CS[1], {1:"+5V", 2:"GND"},
       desc=f"Desacoplamento U{i} (v2)")
 
@@ -270,18 +309,16 @@ TP = ("TestPoint", "TestPoint_THTPad_D1.5mm_Drill0.7mm")
 for ref, net in [("TP1","DA0"),("TP2","nHS"),("TP3","AG_C"),("TP4","nWE"),("TP5","nWE64"),
     ("TP6","CLK574"),("TP7","ATTR_EN"),("TP8","nMS"),("TP9","AT7"),("TP10","nY0"),
     ("TP11","CLK"),("TP12","GND"),("TP13","nFS"),("TP14","INV_MAE"),("TP15","FONT_EN"),
-    ("TP16","FONT_SEL"),("TP17","FONT_ADDR_U2"),("TP18","LIN0"),("TP19","RP"),
+    ("TP16","FONT_SEL"),("TP17","FONT_ADDR_U12"),("TP18","LIN0"),("TP19","RP"),
     ("TP20","U12_EN"),("TP21","DDc0"),("TP22","FONT0"),("TP23","CLK161"),
     ("TP24","MAP_Q"),("TP25","FONT_SEL_RAW"),("TP26","EXEC"),("TP27","REGION"),
-    ("TP28","FMT8"),("TP29","BLANK"),("TP30","INV_NF")]:
+    ("TP28","FONT_PHASE"),("TP29","PHASE_EFF"),("TP30","ATTR_PHASE")]:
     C(ref, net, TP[0], TP[1], {1:net})
 for i in range(1, 5):
     C(f"H{i}", "Furo apoio M3 3.2mm", "MountingHole", "MountingHole_3.2mm_M3", {},
       desc="Apoio/espacador (mecanico)")
 
-# ---- Populacao unica v3: B=modo00 1=um-ou-outro 2=plano unico 3=completo ----
-# Mesma populacao nos quatro modos (tres chips sempre); so o preset
-# alternativo do contador e DNP no padrao.
+# ---- Populacao unica: 2 chips VRAM, sem modos; so preset alternativo DNP ----
 POPULACAO = {ref: "B123" for ref in COMPS}
 for i in range(5, 9):
     POPULACAO[f"R30{i}"] = ""  # alternativa de preset, DNP em todas no padrao

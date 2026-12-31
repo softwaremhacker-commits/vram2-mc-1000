@@ -1,14 +1,4 @@
-# VRAM2 - verificação dos JEDEC das GAL22V10 — v3 partição 4+2+2
-
-> Nota v3 (26/12/2026): GALs de controle A (U3) e B (U22) **regeneradas**
-> para a partição 4+2+2 e a alocação (b) fonte no U2/atributo na extensão
-> (compilação com `../../esquematico/ferramentas/gal22v10.py`, sem
-> alteração); GAL de estado (U4) **inalterada** (`.pld`/`.jed` idênticos
-> aos da v2, md5 conferidos; MAP_Q segue gerado e é ignorado na v3).
-> Verificação por enumeração exaustiva nesta pasta
-> (`verificar_jedec_3op.py`): U3 4.096 + U22 4.096 + U4 65.536 casos,
-> **0 divergências**, checksums de fusíveis **C85D0 / C9E4E / C91F3**.
-> Saídas reserva das GALs de controle programadas sempre 0, sem ligação.
+# VRAM2 - verificação dos JEDEC das GAL22V10
 
 Preparado por Marcelo Coelho Silva.
 
@@ -16,47 +6,47 @@ Relatório gerado por `ferramentas/verificar_jedec.py`, que decodifica os fusív
 
 ### gal-controle-a.jed
 
-- Fonte: `gal-controle-a.pld` (VRAM2-3OP v3 U3 GAL controle A combinacional (particao 4+2+2, CS/WE))
-- JEDEC: 1742 bytes, QP24, QF5892, F0, G0, checksum de fusíveis C85D0, checksum de transmissão 68B6, SHA-256 `ffdeef8eb1af9a93918e1f7ab588fac14c8c1d21565be03c23c7c1dbead85d3c`
+- Fonte: `gal-controle-a.pld` (VRAM2 U3 GAL controle A combinacional (2 chips, TXH + mapa U12))
+- JEDEC: 1574 bytes, QP24, QF5892, F0, G0, checksum de fusíveis C76C7, checksum de transmissão 4732, SHA-256 `1933693bfa9715dc6ad45c0d17565aef4aac28c06015dc5ba8f09847bcd8a3df`
 - AR (linha 0) e SP (linha 131): linhas zeradas (todos os literais ligados), termos sempre falsos - sem reset/preset assíncrono programado.
 - Assinatura (fusíveis 5828-5891): apagada (todos em 1)
 
 | Pino | Nome | Modo | S0/S1 | OE | Termos decodificados |
 |---:|---|---|---|---|---|
 | 14 | A11_64 | combinacional | 1/1 | 1 | `/Y1N + /Y3N` (2 de 8 termos; 6 restantes sempre falsos) |
-| 15 | NC15 | combinacional | 1/1 | 1 | `0` (0 de 10 termos; 10 restantes sempre falsos) |
-| 16 | CS2_64 | combinacional | 1/1 | 1 | `Y2N*Y3N` (1 de 12 termos; 11 restantes sempre falsos) |
-| 17 | WE64N | combinacional | 1/1 | 1 | `WEDN + /Y2N + /Y3N` (3 de 14 termos; 11 restantes sempre falsos) |
-| 18 | CS_U2N | combinacional | 1/1 | 1 | `Y2N*/FONTADDR` (1 de 16 termos; 15 restantes sempre falsos) |
-| 19 | WE_U2N | combinacional | 1/1 | 1 | `WEDN + Y2N` (2 de 16 termos; 14 restantes sempre falsos) |
+| 15 | A12_64 | combinacional | 1/1 | 1 | `/Y2N` (1 de 10 termos; 9 restantes sempre falsos) |
+| 16 | CS2_64 | combinacional | 1/1 | 1 | `Y3N` (1 de 12 termos; 11 restantes sempre falsos) |
+| 17 | WE64N | combinacional | 1/1 | 1 | `WEDN + /Y3N` (2 de 14 termos; 12 restantes sempre falsos) |
+| 18 | NC18 | combinacional | 1/1 | 1 | `0` (0 de 16 termos; 16 restantes sempre falsos) |
+| 19 | NC19 | combinacional | 1/1 | 1 | `0` (0 de 16 termos; 16 restantes sempre falsos) |
 | 20 | NC20 | combinacional | 1/1 | 1 | `0` (0 de 14 termos; 14 restantes sempre falsos) |
 | 21 | DIR245 | combinacional | 1/1 | 1 | `/WEN` (1 de 12 termos; 11 restantes sempre falsos) |
 | 22 | CS_U12N | combinacional | 1/1 | 1 | `/U12EN` (1 de 10 termos; 9 restantes sempre falsos) |
 | 23 | WE_U12N | combinacional | 1/1 | 1 | `WEDN + Y3N` (2 de 8 termos; 6 restantes sempre falsos) |
 
-- Enumeração exaustiva: 12 entradas (Y1N, Y2N, Y3N, WEN, WEDN, FONTADDR, U12EN, NC8, NC9, NC10, NC11, NC13) x 1 estado(s) (sem registradores) = **4096 casos, 0 divergências** nas saídas combinacionais, no próximo estado e no OE.
+- Enumeração exaustiva: 12 entradas (Y1N, Y2N, Y3N, WEN, WEDN, NC6, U12EN, NC8, NC9, NC10, NC11, NC13) x 1 estado(s) (sem registradores) = **4096 casos, 0 divergências** nas saídas combinacionais, no próximo estado e no OE.
 
 ### gal-controle-b.jed
 
-- Fonte: `gal-controle-b.pld` (VRAM2-3OP v3 U22 GAL controle B combinacional (modo/enables/fonte paralela))
-- JEDEC: 2009 bytes, QP24, QF5892, F0, G0, checksum de fusíveis C9E4E, checksum de transmissão 9EC0, SHA-256 `4b5fa2cbb7bd76133115005ff52d0ee7e15ae132cee1138019d2f7f6991b63df`
+- Fonte: `gal-controle-b.pld` (VRAM2 U22 GAL controle B combinacional (TXH + mapa U12 + RH/CH/MCS))
+- JEDEC: 1951 bytes, QP24, QF5892, F0, G0, checksum de fusíveis C9C53, checksum de transmissão 90F7, SHA-256 `7817b73425521b721ef3d573fe9204fa410efbc5c5a8ef02ebf1736e28392dd6`
 - AR (linha 0) e SP (linha 131): linhas zeradas (todos os literais ligados), termos sempre falsos - sem reset/preset assíncrono programado.
 - Assinatura (fusíveis 5828-5891): apagada (todos em 1)
 
 | Pino | Nome | Modo | S0/S1 | OE | Termos decodificados |
 |---:|---|---|---|---|---|
-| 14 | FONTSEL | combinacional | 1/1 | 1 | `FONTRAW*Y2N` (1 de 8 termos; 7 restantes sempre falsos) |
-| 15 | FONTADDR | combinacional | 1/1 | 1 | `MODE0*FONTEN*Y3N*Y2N + MODE1*FONTEN*Y3N*Y2N` (2 de 10 termos; 8 restantes sempre falsos) |
-| 16 | NC16 | combinacional | 1/1 | 1 | `0` (0 de 12 termos; 12 restantes sempre falsos) |
-| 17 | U12EN | combinacional | 1/1 | 1 | `/Y3N + ATTREN*/FONTEN + /MODE0*ATTREN + MODE1*ATTREN` (4 de 14 termos; 10 restantes sempre falsos) |
-| 18 | A9NF | combinacional | 1/1 | 1 | `/Y3N*AP9 + MODE0*Y3N*PG0 + /MODE1*Y3N*PG0 + /MODE0*MODE1*ATTREN*Y3N` (4 de 16 termos; 12 restantes sempre falsos) |
-| 19 | A10NF | combinacional | 1/1 | 1 | `/Y3N*AP10 + MODE0*Y3N*PG1 + /MODE1*Y3N*PG1 + /MODE0*MODE1*ATTREN*Y3N` (4 de 16 termos; 12 restantes sempre falsos) |
+| 14 | FONTSEL | combinacional | 1/1 | 1 | `FONTRAW` (1 de 8 termos; 7 restantes sempre falsos) |
+| 15 | FONTADDR | combinacional | 1/1 | 1 | `PHASE*FONTEN*Y3N + /ATTREN*FONTEN*Y3N*/TXH` (2 de 10 termos; 8 restantes sempre falsos) |
+| 16 | MCS | combinacional | 1/1 | 1 | `/MCSN` (1 de 12 termos; 11 restantes sempre falsos) |
+| 17 | U12EN | combinacional | 1/1 | 1 | `ATTREN + FONTEN + /MCSN + RHCH + TXH + /Y3N` (6 de 14 termos; 8 restantes sempre falsos) |
+| 18 | A9NF | combinacional | 1/1 | 1 | `AP9 + Y3N` (2 de 16 termos; 14 restantes sempre falsos) |
+| 19 | A10NF | combinacional | 1/1 | 1 | `AP10 + Y3N` (2 de 16 termos; 14 restantes sempre falsos) |
 | 20 | NC20 | combinacional | 1/1 | 1 | `0` (0 de 14 termos; 14 restantes sempre falsos) |
-| 21 | ATTREFF | combinacional | 1/1 | 1 | `ATTREN*/FONTEN + /MODE0*ATTREN + MODE1*ATTREN` (3 de 12 termos; 9 restantes sempre falsos) |
-| 22 | NC22 | combinacional | 1/1 | 1 | `0` (0 de 10 termos; 10 restantes sempre falsos) |
+| 21 | ATTREFF | combinacional | 1/1 | 1 | `ATTREN + TXH` (2 de 12 termos; 10 restantes sempre falsos) |
+| 22 | GMFORCE | combinacional | 1/1 | 1 | `/MCSN` (1 de 10 termos; 9 restantes sempre falsos) |
 | 23 | NC23 | combinacional | 1/1 | 1 | `0` (0 de 8 termos; 8 restantes sempre falsos) |
 
-- Enumeração exaustiva: 12 entradas (MODE0, MODE1, ATTREN, FONTEN, FONTRAW, Y3N, Y2N, PG0, PG1, AP9, AP10, NC13) x 1 estado(s) (sem registradores) = **4096 casos, 0 divergências** nas saídas combinacionais, no próximo estado e no OE.
+- Enumeração exaustiva: 12 entradas (PHASE, RHCH, ATTREN, FONTEN, FONTRAW, Y3N, Y2N, MCSN, IE80, AP9, AP10, TXH) x 1 estado(s) (sem registradores) = **4096 casos, 0 divergências** nas saídas combinacionais, no próximo estado e no OE.
 
 ### gal-estado.jed
 

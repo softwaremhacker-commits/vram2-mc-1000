@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gera BOM-LOGICA.csv v3 a partir de circuit_3op.py (COMPS + POPULACAO).
 
-Populacao unica nos quatro modos (tres chips sempre populados).
+Populacao unica (2 chips de memoria sempre populados).
 
 Colunas de populacao: base_modo00 (B), opcao1 (1), opcao2 (2), opcao3 (3).
 Resumo final: contagem de chips U por tipo e total de componentes
@@ -43,9 +43,9 @@ for ref in sorted(COMPS, key=chave):
     linhas.append([ref, comp["value"], comp["lib"], comp["fp"]]
                   + pops + [comp["desc"]])
 
-ordem_tipos = ["SRAM", "GAL22V10", "74HCT157", "74HCT245", "74HCT574",
-               "74HCT161", "74HCT14", "74HCT86", "74HCT32", "74HCT00",
-               "74HCT08"]
+ordem_tipos = ["SRAM", "GAL22V10", "74HCT157", "74HCT151", "74HCT153",
+               "74HCT245", "74HCT574", "74HCT161", "74HCT14", "74HCT86",
+               "74HCT32", "74HCT00", "74HCT08"]
 linhas.append([])
 linhas.append(["RESUMO_CONTAGEM_CHIPS_U", "", "", "", "base", "opcao1",
                "opcao2", "opcao3", ""])
