@@ -1,5 +1,5 @@
-pinos conferidos: 837
+pinos conferidos: 955
 divergencias: 0
 
-DRC counts: {'silk_overlap': 175, 'silk_over_copper': 55, 'lib_footprint_issues': 160, 'courtyards_overlap': 95}
+DRC counts: {'silk_overlap': 199, 'silk_over_copper': 128, 'lib_footprint_issues': 176, 'silk_edge_clearance': 21, 'courtyards_overlap': 84, 'track_dangling': 15}
 redes nao conectadas: []

@@ -1,0 +1,46 @@
+zonas preenchidas e PCB salva
+netlist: 955 pinos conferidos, 0 divergencias
+J1 p1 (0.0, 0.0) p14 (33.02, 0.0) p15 (33.02, 15.24) p28 (0.0, 15.24)
+J2 p1 (43.18, 0.2) p20 (91.44, 0.2) p21 (91.44, 15.44) p40 (43.18, 15.44)
+J2S p1 (45.72, 2.74) p20 (93.98, 2.74) p21 (93.98, 17.98) p40 (45.72, 17.98)
+deslocamento soquete-torneados: 2.54 2.54
+trilhas=5945 vias=778 larguras=[0.15, 0.2, 0.25, 0.3, 0.5]
+trilhas por camada: {'F.Cu': 1799, 'In2.Cu': 1867, 'B.Cu': 2279}
+vias por rede (top): [('GND', 132), ('+5V', 20), ('ATTR_EFF', 20), ('EXEC', 19), ('nFS', 17)]
+  Y: 1 segmentos, 3.59 mm total
+  PHIA: 1 segmentos, 3.59 mm total
+  PHIB: 1 segmentos, 3.59 mm total
+  CHB: 1 segmentos, 3.59 mm total
+  RP: 60 segmentos, 161.21 mm total
+  CLK: 51 segmentos, 118.47 mm total
+  DA0: 50 segmentos, 121.32 mm total
+  DDm0: 9 segmentos, 16.15 mm total
+  DDc0: 19 segmentos, 44.09 mm total
+  DDm7: 12 segmentos, 22.51 mm total
+  DDc7: 8 segmentos, 20.28 mm total
+unconnected items: 0
+DRC ok= True counts= {'silk_overlap': 199, 'silk_over_copper': 128, 'lib_footprint_issues': 176, 'silk_edge_clearance': 21, 'courtyards_overlap': 84, 'track_dangling': 15}
+redes nao conectadas: []
+zonas preenchidas e PCB salva
+netlist: 955 pinos conferidos, 0 divergencias
+J1 p1 (0.0, 0.0) p14 (33.02, 0.0) p15 (33.02, 15.24) p28 (0.0, 15.24)
+J2 p1 (43.18, 0.2) p20 (91.44, 0.2) p21 (91.44, 15.44) p40 (43.18, 15.44)
+J2S p1 (45.72, 2.74) p20 (93.98, 2.74) p21 (93.98, 17.98) p40 (45.72, 17.98)
+deslocamento soquete-torneados: 2.54 2.54
+trilhas=5945 vias=778 larguras=[0.15, 0.2, 0.25, 0.3, 0.5]
+trilhas por camada: {'F.Cu': 1799, 'In2.Cu': 1867, 'B.Cu': 2279}
+vias por rede (top): [('GND', 132), ('+5V', 20), ('ATTR_EFF', 20), ('EXEC', 19), ('nFS', 17)]
+  Y: 1 segmentos, 3.59 mm total
+  PHIA: 1 segmentos, 3.59 mm total
+  PHIB: 1 segmentos, 3.59 mm total
+  CHB: 1 segmentos, 3.59 mm total
+  RP: 60 segmentos, 161.21 mm total
+  CLK: 51 segmentos, 118.47 mm total
+  DA0: 50 segmentos, 121.32 mm total
+  DDm0: 9 segmentos, 16.15 mm total
+  DDc0: 19 segmentos, 44.09 mm total
+  DDm7: 12 segmentos, 22.51 mm total
+  DDc7: 8 segmentos, 20.28 mm total
+unconnected items: 0
+DRC ok= True counts= {'silk_overlap': 199, 'silk_over_copper': 128, 'lib_footprint_issues': 176, 'silk_edge_clearance': 21, 'courtyards_overlap': 84, 'track_dangling': 15}
+redes nao conectadas: []

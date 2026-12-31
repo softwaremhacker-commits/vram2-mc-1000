@@ -2,6 +2,27 @@
 
 Preparado por Marcelo Coelho Silva.
 
+## Revisão de 28/12/2026 — TXH + mapa U12 + GR8/HGR8/MCS8: placa NÃO fechada
+
+Preparado por Marcelo Coelho Silva.
+
+A lógica nova (176 componentes, 242 redes, 955 pinos) foi gerada no
+mesmo placement de 4 camadas, sem U2/U21 e com U33–U41 na área livre
+oeste/sob o soquete do U12 (`vram2-3op.kicad_pcb`: 176 footprints,
+242 redes, só os 24 segmentos protegidos do J2). O reroteamento
+completo com Freerouting 2.1 (40 passes) foi interrompido após mais
+de 25 minutos sem importar SES; tentativas incrementais anteriores
+sobre a placa fechada antiga também não fecharam (selo exact-fit do
+braço leste: AS80/CSS80/EXEC/REGION abertos). **Não há DRC, netlist
+de cobre, Gerbers, BOM de placa nem pick-place novos desta revisão —
+não fabricar.** O placar fechado abaixo é o da revisão de
+26/12/2026, preservada em `historico/pre-txh-2026-12-28/`. Falta:
+rerotear (Freerouting com mais passes/tempo ou rota manual do selo),
+costura GND, reparos A*, DRC elétrico zero, netlist 955 pinos e só
+então regenerar Gerbers/BOM/pick-place com `finish_3op.py`.
+
+---
+
 ## Placar final: FECHOU — DRC elétrico ZERO
 
 Melhor estado: `melhor-estado-4camadas.kicad_pcb`
@@ -123,3 +144,75 @@ conector edge 2×25), altura topo estimada 16,7 mm/folga
 0,30×0,15/anel 0,075 e p/ via encostando no pad R412-2, e os
 não elétricos declarados (silk/courtyard) se forem limpar.
 Fabricação/compra só com aprovação expressa de Marcelo.
+
+## Revisão 29/12/2026 — opção 3: FECHOU, DRC elétrico zero
+
+Marcelo escolheu a opção 3 (ajuste maior de posicionamento, movendo
+também SOIC antigos). Annealing dos 31 SOIC de lógica (HPWL
+13.387→11.540 mm, cluster U34/U14/U15 desmontado), Freerouting 1.9
+24 passes, GND por vias ao plano, reparos A* e fechamento final por
+negotiated congestion da rede EXEC (rip de 9 segmentos de AT3/AT7/nWE
+e reconexão em sequência), sem mover componente na etapa final.
+Placar: netlist 955 pinos/0 divergências, 5.947 trilhas, 776 vias,
+unconnected/clearance/hole/shorting/copper-edge todos 0; dangling
+15+0 estruturais verificados; não-elétricos pré-existentes (silk
+199/128/21, lib 176, courtyards 84). Gerbers/BOM/pick-place
+regenerados nesta pasta; custo delta zero (mesma BOM 176 refs).
+Rodada completa em `rodada-opcao3-a/` (+`fechar/`, `fechar2/`);
+estado anterior preservado em
+`~/workspace/projects/vram2/historico/pre-opcao3-fechada-2026-12-29/`.
+Nada fabricado/comprado/publicado; fabricação só com aprovação
+expressa e conferências no exemplar.
+
+## Reconstrução 31/12/2026 — TXH/MCS/RHy/CHy: FECHOU, DRC elétrico zero
+
+Especificação nova (GR8/HGR8/MCS8 extintos) aplicada sobre a placa
+fechada de 29/12/2026, sem mover componente e preservando o resto
+do cobre. Estado anterior preservado em
+`~/workspace/projects/vram2/historico/pre-reconstrucao-2026-12-31/layout-4camadas/`
+(placa md5 `b650c2cf0d63f4850e4b6b471327b1a2`, Gerbers, BOM,
+pick-place, renders, PDF e este documento). Script:
+`reconstrucao_2026_12_31.py` (fases em processos próprios, A* de
+`repair_astar.py`); logs `check-reconstrucao-2026-12-31.log` e
+`finish-reconstrucao-2026-12-31.log`.
+
+1. **Renames de rede (só nome, cobre igual):** GR8→RHCH,
+   nGR8→nRHCH, CSS_GR8→CSS_TA, MCS8→MCS, nMCS8→nMCS,
+   MCS8_N1→MCS_N1, MCS_GM2→MCS_GM0, GM2_IN→GM0_IN; acrescido
+   nGR8_1→nRHCH_1, que a lógica nova (`../logica-v3/circuit_3op.py`)
+   já usava e a lista inicial não trazia.
+2. **Correção MCS (GM forçado 011/111 → 110/111, CG6/RG6):** no
+   mux U39 (GM_FORCE), a entrada forçada de GM0 (pino 3) passou de
+   +5V para GM0_IN (vinda de U41.7) e a de GM2 (pino 10) passou de
+   GM0_IN para +5V; GM1 forçado +5V (pino 6) e CSS forçado CSS_IN
+   (pino 13) inalterados. Rip-up só dos rabos afetados: 3 segmentos
+   +5V B.Cu até U39.3 (incl. a vertical x39,428, que só servia esse
+   pino) e 5 segmentos GM0_IN B.Cu da via (31,559; 1,281) até
+   U39.10; o tronco GM0_IN In2.Cu de U41 até essa via ficou.
+   Re-rota A* (grade 0,1 mm, clearance 0,135 no raster, verificação
+   geométrica 0,1275 no emit): +5V 0,30 mm até U39.10 em 1 segmento
+   B.Cu de 3,18 mm — (38,7; −1,4)→(35,8; −2,7), a partir do tronco
+   +5V B.Cu do pino 6 — e GM0_IN 0,15 mm até U39.3 em 5 segmentos,
+   2 vias 0,45×0,20, 14,55 mm: F.Cu (31,6; 1,3)→(33,4; 4,9)→
+   (33,5; 6,4), via, In2.Cu (33,5; 6,4)→(37,1; 6,4), via, B.Cu
+   (37,1; 6,4)→(39,7; 3,1)→(40,7; 2,4, dentro do pad U39.3).
+   Coordenadas locais (origem J1 pino 1, x leste, y norte, mm).
+
+Placar (`check_3op.py`, repetido após o `finish_3op.py` com o
+`.kicad_pro` regravado — mesmo placar): 176 componentes, 242
+redes, netlist placa × lógica **955 pinos, 0 divergências**,
+unconnected_items **0**, DRC elétrico **zero** (clearance,
+hole_clearance, shorting_items, copper_edge_clearance,
+solder_mask_bridge, via_dangling, annular_width etc. ausentes do
+relatório). Não-elétricos pré-existentes inalterados: silk_overlap
+199, silk_over_copper 128, silk_edge_clearance 21,
+lib_footprint_issues 176, courtyards_overlap 84 e track_dangling
+15 (mesmos 15 de 29/12). Trilhas 5.945 (F.Cu 1.799 / In2.Cu 1.867 /
+B.Cu 2.279; In1.Cu plano GND), vias 778, larguras
+0,15/0,20/0,25/0,30/0,50 mm. Placa vigente
+`vram2-3op.kicad_pcb` md5 `225291eb58371b7edf5944b3b0bb70ad`.
+Gerbers/drill, BOM (descrições já com RHCH/MCS/GM0_IN; pick-place
+idêntico ao anterior), SVG/PNG topo/baixo/In1/In2 e PDF
+regenerados nesta pasta com `finish_3op.py`. Nada
+fabricado/comprado/publicado; fabricação só com aprovação expressa
+e conferências no exemplar.

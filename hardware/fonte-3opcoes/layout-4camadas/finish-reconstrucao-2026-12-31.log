@@ -1,0 +1,19 @@
+bom-3op.csv ok
+bom-base.csv ok
+bom-opcao1.csv ok
+bom-opcao2.csv ok
+bom-opcao3.csv ok
+pick-place-3op.csv ok
+pick-place-top.csv ok
+pick-place-bottom.csv ok
+vram2-3op.kicad_pro ok
+kicad-cli pcb export gerbers -o gerbers/ -l F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.SilkS,B.SilkS,Edge.Cuts /home/hatch/workspace/projects/vram2/hardware/fonte-3opcoes/layout-4camadas/vram2-3op.kicad_pcb -> 0
+kicad-cli pcb export drill -o gerbers/ --format excellon --excellon-units mm --generate-map --map-format svg /home/hatch/workspace/projects/vram2/hardware/fonte-3opcoes/layout-4camadas/vram2-3op.kicad_pcb -> 0
+kicad-cli pcb export svg -o vram2-3op-top.svg -l F.Cu,F.SilkS,Edge.Cuts --page-size-mode 2 /home/hatch/workspace/projects/vram2/hardware/fonte-3opcoes/layout-4camadas/vram2-3op.kicad_pcb -> 0
+kicad-cli pcb export svg -o vram2-3op-bottom.svg -l B.Cu,B.SilkS,Edge.Cuts --page-size-mode 2 --exclude-drawing-sheet --mirror /home/hatch/workspace/projects/vram2/hardware/fonte-3opcoes/layout-4camadas/vram2-3op.kicad_pcb -> 0
+kicad-cli pcb export svg -o vram2-3op-in1-gnd.svg -l In1.Cu,Edge.Cuts --page-size-mode 2 --exclude-drawing-sheet /home/hatch/workspace/projects/vram2/hardware/fonte-3opcoes/layout-4camadas/vram2-3op.kicad_pcb -> 0
+kicad-cli pcb export svg -o vram2-3op-in2.svg -l In2.Cu,Edge.Cuts --page-size-mode 2 --exclude-drawing-sheet /home/hatch/workspace/projects/vram2/hardware/fonte-3opcoes/layout-4camadas/vram2-3op.kicad_pcb -> 0
+kicad-cli pcb export pdf -o vram2-3op.pdf -l F.Cu,In1.Cu,In2.Cu,B.Cu,F.SilkS,Edge.Cuts /home/hatch/workspace/projects/vram2/hardware/fonte-3opcoes/layout-4camadas/vram2-3op.kicad_pcb -> 0
+rsvg-convert -w 1600 vram2-3op-top.svg -o vram2-3op-top.png -> 0
+rsvg-convert -w 1600 vram2-3op-bottom.svg -o vram2-3op-bottom.png -> 0
+gerbers: ['vram2-3op-B_Cu.gbl', 'vram2-3op-B_Mask.gbs', 'vram2-3op-B_Silkscreen.gbo', 'vram2-3op-Edge_Cuts.gm1', 'vram2-3op-F_Cu.gtl', 'vram2-3op-F_Mask.gts', 'vram2-3op-F_Silkscreen.gto', 'vram2-3op-In1_Cu.g2', 'vram2-3op-In2_Cu.g3', 'vram2-3op-drl_map.svg', 'vram2-3op-job.gbrjob', 'vram2-3op.drl']
