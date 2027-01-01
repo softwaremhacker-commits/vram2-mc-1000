@@ -69,7 +69,7 @@ integral de 512 — a soma é exatamente os 2.048 do chip. O que não cabe é
 128 caracteres com passo de 16 bytes (o arranjo clássico das ROMs de
 fonte, 12 linhas + 4 de alinhamento), que sozinho ocupa o chip inteiro.
 
-O preço da partição A é perder 3 das 4 páginas de atributo: resta **um**
+O custo técnico da partição A é perder 3 das 4 páginas de atributo: resta **um**
 plano de 512 bytes. Página de atributo é recurso de troca de tela inteira
 de modos; um plano só continua permitindo mistura célula a célula, que é
 o uso principal.
@@ -201,7 +201,7 @@ software que só quer minúsculas/acentos.
   e um comando ou convenção para ligar fonte/atributo. Nada disso entra
   sem ordem nova; fica registrado aqui como fila.
 
-## 5. Custo e impacto físico
+## 5. Impacto físico
 
 - **Chips**: +8 lógicos HCT/SOIC, sem memória nova. Soquetes não se
   aplicam (SOIC soldado, como o resto da lógica).
@@ -234,15 +234,17 @@ software que só quer minúsculas/acentos.
 A variante dividida **funciona no papel e fecha exata** (512 + 1.536 =
 2.048, endereçamento sem somador, DD válido a ~250–280 ns de uma célula
 de 1.800 ns, mistura interno/externo por célula). Se a decisão de 2
-chips de memória é inegociável, ela é o caminho — ao preço de 3 páginas
-de atributo, +8 chips lógicos e uma rodada nova de layout do braço.
+chips de memória é inegociável, ela é o caminho — ao custo técnico de
+3 páginas de atributo, +8 chips lógicos e uma rodada nova de layout
+do braço.
 
 Mas o comparativo mostra o ponto incômodo: o **terceiro chip entrega
 mais** (4 planos de atributo, fonte com passo de 16, temporização
-direta sem fases) e metade dos chips adicionais. A única coisa que ele
-quebra é a contagem de memórias. Se o critério for função e risco,
-terceiro chip; se o critério for manter 2 memórias, dividida; um-ou-outro
-só se a fonte for recurso ocasional e atributo puder sair de cena.
+direta sem fases) com metade dos chips adicionais. A única coisa que
+ele quebra é a contagem de memórias. Se o critério for função e
+risco, terceiro chip; se o critério for manter 2 memórias, dividida;
+um-ou-outro só se a fonte for recurso ocasional e atributo puder sair
+de cena.
 
 O que só o protótipo em osciloscópio confirma, em qualquer das três:
 instante de amostragem de DD pelo MC6847, fase/preset do contador de

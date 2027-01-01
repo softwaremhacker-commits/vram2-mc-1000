@@ -109,7 +109,7 @@ dá `?FI` (recurso indisponível) **antes** de validar o parâmetro,
 como o `LING` hoje. `LIST`/`EDIT` expandem `VMODE` normalmente.
 Nenhum payload novo na A; na T, só o reconhecimento e o erro.
 
-## Custos estimados (a confirmar na implementação)
+## Tamanhos estimados (a confirmar na implementação)
 
 | Peça | B | C | A | T |
 |---|---|---|---|---|

@@ -28,8 +28,7 @@ U24–U29, U31, U32 e U41. Graus: U12 6116 de 70 ns, GAL B
 ATF22V10C-7, caminho crítico em 74ACT. Placar: 121 componentes,
 190 redes, 734 pinos, 27 chips; simulação de 213.584 casos, 0
 falhas; placa de 4 camadas refechada com DRC elétrico zero, silk
-"SEM JUMPERS - COL32+TA".
-Detalhe em
+"SEM JUMPERS - COL32+TA". Detalhe em
 [ESTADO-E-DECISOES.md](ESTADO-E-DECISOES.md) e desenho da API das
 ROMs B/C em `API-HIBRIDOS-ROM-BC-DESENHO.md`. O texto abaixo descreve
 a revisão de 25–26/12/2026 (três opções, partição 4+2+2), preservada
@@ -87,7 +86,7 @@ no exemplar e das conferências de osciloscópio no protótipo.
 1. **VRAM física na placa, partição 4+2+2, três chips sempre
    populados**: U1 fornece 4 KiB de tela ($8000–$8FFF, cobrindo
    /Y0+/Y1) — 6264 DIP-28 usando metade, A12=GND; não há SRAM 4K×8
-   DIP-28 padrão (6232 é raro/caro e sem DIP-28 garantido), e o
+   DIP-28 padrão (6232 é raro e sem DIP-28 garantido), e o
    6264-metade fornece exatamente os 4 KiB pedidos no mesmo soquete.
    U2 6116 2 KiB de tela ($9000–$97FF, /Y2), guardando a fonte externa
    em modo texto. U12 6116 2 KiB de extensão ($9800–$9FFF, /Y3), não

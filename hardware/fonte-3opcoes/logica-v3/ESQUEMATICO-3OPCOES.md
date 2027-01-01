@@ -5,7 +5,7 @@ Preparado por Marcelo Coelho Silva.
 Revisão de 28/12/2026, com as especificações de Marcelo do mesmo dia:
 (1) modo híbrido **TXH**; (2) **mapa novo** — glifos 128×12 no início do
 último chip de 2 KiB e atributos nos últimos 512 bytes, um plano só;
-(3) autorização de **2 chips** (6 KiB + 2 KiB) se facilitar a montagem —
+(3) autorização de **2 chips** (6 KiB + 2 KiB) se facilitar —
 adotada; (4) modos híbridos gráficos pelos bits 7–5 da COL32.
 **Reconstrução de 31/12/2026**: TXH `%010xxx1x`; gráficos normais
 `%100xxxxx`; **MCS** `%101xxxxx`; **RHy** `%110xxxxx` e **CHy**
@@ -293,18 +293,19 @@ declarados como estimativa; osciloscópio no protótipo confirma):
   captura nominal ~150 ns preservada, com AT válido desde
   ~85–115 ns (setup do latch folgado).
 
-## 7. Placa e custo
+## 7. Placa
 
 A lógica nova **invalida o layout/Gerbers anteriores** (121 contra
 176 componentes, pinagens de GAL mudadas): reroteamento em frente
 separada, só com aprovação de Marcelo; nada fabricar dos arquivos
 anteriores para esta revisão. Montagem híbrida em casa continua
-premissa: SMT do fabricante no que montar bem, restante em
-casa; encapsulamentos soldáveis/inspecionáveis à mão.
+premissa: SMT do fabricante no que montar bem, restante em casa;
+encapsulamentos soldáveis/inspecionáveis à mão.
 
-Delta de componentes da otimização: saem 9 SOIC de lógica, 10 capacitores,
-8 headers e 24 resistores 0805; entram graus mais rápidos no que fica
-(ACT no lugar de HCT em 18 chips, GAL B −7, U12 70 ns), sem chip novo.
+Delta da otimização: saem 9 SOIC de lógica, 10 capacitores,
+8 headers e 24 resistores 0805; entram graus mais rápidos no que
+fica (ACT no lugar de HCT em 18 chips, GAL B −7, U12 70 ns), sem
+chip novo.
 
 ## 8. Riscos e decisões pendentes
 

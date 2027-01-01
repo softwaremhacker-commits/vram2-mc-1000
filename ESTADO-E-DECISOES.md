@@ -68,7 +68,7 @@ RH2 192 B, CH3/RH3 384 B, CH6/RH6 768 B).
 
 - **Delta de hardware**: mesma BOM e mesma população da revisão de
   28/12/2026 (2 chips de VRAM, U1 6264 + U12 6116); mudam só a
-  programação da GAL e 2 redes.
+  programação da GAL e 2 redes, sem mudar a BOM.
 - **Consequências registradas**: os checksums de GAL e o placar de
   simulação da seção de 28/12/2026 valem para aquela codificação, não
   para esta; a placa fechada em 29/12/2026 idem — o reroteamento das
@@ -110,9 +110,9 @@ publicado. Detalhe em
   reserva; código no chip de tela em paralelo com a fase atributo.
   Tela gráfica de 6 KiB não sobrescreve mais a fonte; código em /Y2
   também usa fonte externa.
-- **2 chips adotados** (autorização de 28/12/2026: facilitar a montagem):
-  U1 6264 fornece 6 KiB de tela `$8000–$97FF` e U12 6116 os 2 KiB de
-  glifos/atributos; saem U2 6116 e o 245 U21.
+- **2 chips adotados** (autorização de 28/12/2026: facilitar): U1 6264 fornece 6 KiB de tela `$8000–$97FF` e U12 6116 os
+  2 KiB de glifos/atributos; saem U2 6116 e o 245 U21, entram 9 SOIC dos modos
+  gráficos e um soquete DIP-24.
 - **GR8**: gráfico A/G=1 com bits A/S,INT/EXT=10 — CSS (paleta) por
   um bit da TABG `$9800–$9AFF` (768 B, 1 bit por byte de tela de
   6 KiB, bit = índice&7), sobrescrevendo os glifos por desenho
@@ -133,7 +133,7 @@ publicado. Detalhe em
   (ajuste maior de posicionamento): annealing dos 31 SOIC, Freerouting
   24 passes, reparos A* e negotiated congestion da EXEC. DRC elétrico
   zero, netlist 955/0, 5.947 trilhas/776 vias, Gerbers/BOM/pick-place
-  regenerados em `layout-4camadas/`; custo delta zero. Detalhe no
+  regenerados em `layout-4camadas/`, sem mudar a BOM. Detalhe no
   `LAYOUT-V3-4CAMADAS.md` e em `rodada-opcao3-a/fechar2/`. O relato
   abaixo é o estado anterior ao fechamento.
   O placement recebido dos SOIC novos era fisicamente inválido (coluna
@@ -175,7 +175,8 @@ unconnected) e em 26/12/2026, 07:07 Marcelo decidiu passar o PCB
 para **4 camadas**, mesmo contorno e mesma altura; o layout em
 4 camadas fechou com DRC elétrico zero e Gerbers/BOM/pick-and-place
 gerados. Ver [PROJETO.md](PROJETO.md),
-[MANUAL-MONTAGEM-3OPCOES.md](MANUAL-MONTAGEM-3OPCOES.md). Nada comprado ou fabricado.
+[MANUAL-MONTAGEM-3OPCOES.md](MANUAL-MONTAGEM-3OPCOES.md).
+Nada comprado ou fabricado.
 
 Placar, sem maquiagem:
 
@@ -186,7 +187,7 @@ Placar, sem maquiagem:
   **C85D0 / C9E4E / C91F3**. Suporte a ATF22V10 no gravador XGecu T48
   não verificável localmente — conferir no Xgpro antes de gravar.
 - **Partição 4+2+2, população única**: U1 fornece 4 KiB de tela
-  ($8000–$8FFF, /Y0+/Y1; 6264 DIP-28 metade, A12=GND — 6232 raro/caro,
+  ($8000–$8FFF, /Y0+/Y1; 6264 DIP-28 metade, A12=GND — 6232 raro,
   sem DIP-28 padrão); U2 6116 2 KiB de tela ($9000–$97FF, /Y2) guardando
   a fonte externa em modo texto; U12 6116 2 KiB de extensão
   ($9800–$9FFF, /Y3), não lido pelo MC6847, com a tabela de atributos
@@ -224,7 +225,6 @@ Placar, sem maquiagem:
   layout da v2 não fechou em 2 camadas (237 unconnected); o da v3 em
   2 camadas também não (170) — os dois são registro, não placa
   fabricável.
-
 Fatos estabelecidos pelas fontes:
 
 - Plaquinha de VRAM suspensa com 3× 6116 e espaço/trilhas para o quarto
@@ -257,7 +257,7 @@ Fatos estabelecidos pelas fontes:
   74HCT161, fase segue para o osciloscópio. Não se aplica: EPROM fixa ×
   RAM programável, Lowerkit sem atributos, 128 × 256 caracteres.
 - Não há SRAM 4K×8 DIP-28 padrão na família 6116/6264/62256: o 6232
-  aparece como peça rara/cara sem pinagem DIP-28 garantida; o chip de
+  aparece como peça rara sem pinagem DIP-28 garantida; o chip de
   4 KiB concreto é o 6264 usando metade (busca de 26/12/2026 registrada
   em `logica-v3/ESQUEMATICO-3OPCOES.md` §3).
 
@@ -284,10 +284,10 @@ Fatos estabelecidos pelas fontes:
    no segundo chip em modo texto.
 7. **4 camadas** (26/12/2026, 07:07), depois de o layout v3 não
    fechar em 2 camadas (170 unconnected): mesmo contorno em L
-   108×109 mm, mesma altura. O layout fechou (DRC elétrico zero, Gerbers/
-   BOM/pick-and-place gerados). Fabricação continua só com aprovação
-   expressa, após conferências no exemplar, conferência da via do
-   R412-2 e do drill 0,15 mm/anel 0,075 mm com o fabricante.
+   108×109 mm, mesma altura. O layout fechou (DRC elétrico zero,
+   Gerbers/BOM/pick-and-place gerados). Fabricação continua só com
+   aprovação expressa, após conferências no exemplar e conferência da
+   via do R412-2 e do drill 0,15 mm/anel 0,075 mm com o fabricante.
 
 Decisões de desenho do projeto (reversíveis por jumper): liga/desliga
 por JP1 (atributos) e JP7 (fonte) + sequência mágica no AUTO, nasce
@@ -335,10 +335,10 @@ Decisão de Marcelo, esclarecida no mesmo dia: montagem híbrida.
 As placas serão montadas em casa, mas o que já puder vir montado
 junto à confecção da placa será bem-vindo. Premissa vigente para
 VRAM2, VRAM2-HDL, PEN1000 e PL48: serviço de montagem SMT do
-fabricante da placa para o que ele montar bem e barato — inclusive
-encapsulamentos difíceis à mão, se o custo compensar, declarado
-caso a caso — e o restante montado em casa, com encapsulamentos
-soldáveis e inspecionáveis à mão, ferro e lupa. QFN continua
-desfavorecido para bancada, mas pode entrar se vier montado de
-fábrica e aprovação dele; BGA e peças que
-exijam refluxo em casa ficam fora, salvo decisão expressa.
+fabricante da placa para o que ele montar bem — inclusive
+encapsulamentos difíceis à mão, declarado caso a caso — e o restante
+montado em casa, com encapsulamentos soldáveis e inspecionáveis à
+mão, ferro e lupa. QFN continua desfavorecido para bancada, mas pode
+entrar se vier montado de fábrica, com aprovação dele; BGA e peças
+que exijam refluxo em casa ficam fora, salvo decisão expressa.
+Opções de montagem declaradas nas BOMs devem refletir isso.

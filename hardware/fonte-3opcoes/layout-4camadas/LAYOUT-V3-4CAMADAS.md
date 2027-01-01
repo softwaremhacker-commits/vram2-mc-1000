@@ -232,7 +232,7 @@ Placar: netlist 955 pinos/0 divergências, 5.947 trilhas, 776 vias,
 unconnected/clearance/hole/shorting/copper-edge todos 0; dangling
 15+0 estruturais verificados; não-elétricos pré-existentes (silk
 199/128/21, lib 176, courtyards 84). Gerbers/BOM/pick-place
-regenerados nesta pasta; custo delta zero (mesma BOM 176 refs).
+regenerados nesta pasta, sem mudar a BOM (176 refs).
 Rodada completa em `rodada-opcao3-a/` (+`fechar/`, `fechar2/`);
 estado anterior preservado em
 `~/workspace/projects/vram2/historico/pre-opcao3-fechada-2026-12-29/`.
