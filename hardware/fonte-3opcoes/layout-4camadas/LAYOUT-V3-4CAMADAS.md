@@ -2,6 +2,81 @@
 
 Preparado por Marcelo Coelho Silva.
 
+## Revisão de 31/12/2026 — lógica otimizada (pacotes 1/2): FECHOU, DRC elétrico ZERO
+
+Preparado por Marcelo Coelho Silva.
+
+Reroteamento da placa de 4 camadas a partir da netlist otimizada
+(121 componentes, 190 redes, 734 pinos; sem JP obsoletos, sem
+U31/U32/U41, decodes TXH/RHCH/MCS/ATTR_EFF e FONT_SEL na GAL B,
+A9_NF/A10_NF e CLK574 na GAL A, flip-flops ATTR_Q/FONT_Q na GAL de
+estado). Revisão anterior preservada em
+`historico/pre-otimizacao-logica-2026-12-31/`. Nada fabricado,
+comprado ou publicado; fabricação/compra só com aprovação expressa
+de Marcelo, depois das conferências no exemplar.
+
+**Placar final** (`vram2-3op.kicad_pcb`, md5
+`4bf058d77689a7d4c3cd16dd096f216f`): netlist **734 pinos, 0
+divergências**; unconnected_items **0**. DRC elétrico item a item,
+todos **0**: clearance, hole_clearance, hole_near_hole,
+unconnected_items, solder_mask_bridge, copper_edge_clearance,
+track_dangling, via_dangling, via_diameter, annular_width,
+shorting_items (conferência `check_3op.py`, logs
+`check-final-otimizada.log` e `check-final-pos-finish.log`,
+relatório `drc-report-3op.txt`, repetida após o `finish_3op.py`
+com o `.kicad_pro` de tier real — mesmo placar).
+Não elétricos declarados, sem efeito elétrico: silk_overlap 127,
+silk_over_copper 62, courtyards_overlap 54, lib_footprint_issues
+121. Trilhas **5.413** (F.Cu 1.754 / In2.Cu 1.709 / B.Cu 1.950;
+In1.Cu é plano GND), vias **780** (92 GND), larguras
+0,15/0,20/0,25/0,30/0,50 mm. Contorno em L 108×109 mm, mesmo
+placement final da revisão fechada anterior aplicado às 121 refs
+sobreviventes. Silk vigente: "VRAM2", "TXH MCS RH CH", "SEM
+JUMPERS - COL32+TA" e o crédito.
+
+**Método**: placa gerada da netlist otimizada (`gen_3op.py`),
+placement final da placa fechada anterior reaplicado
+(`aplicar_placement_final.py`), cobre reaproveitado seletivamente
+das redes com pinagem igual/subconjunto (4.945 segmentos e 660
+vias; `reutilizar_cobre_otimizada.py`), redes alteradas fechadas
+com A* dirigido e rip-up localizado (`astar_delta.py`,
+`repair_astar.py` com contorno em L na simplificação,
+`rip_window.py`), e dangling zerado por poda em lote com
+bisseção e rollback (`poda_lote.py`/`remove_batch.py`, identificação
+por comprimento), aparo de extremo livre até a primeira conexão
+(`poda_trim.py`/`trim_batch.py`) e fechamento explícito do trecho
+AS80. Tentativas de Freerouting completo/incremental foram
+encerradas por lentidão e não fazem parte da rota final.
+
+**Arquivos regenerados** (`finish_3op.py`, log
+`finish-otimizada-2026-12-31.log`): `gerbers/` com 9 Gerbers
+(F_Cu.gtl 133.706 B, In1_Cu.g2 1.026.856 B, In2_Cu.g3 117.820 B,
+B_Cu.gbl 151.607 B, F_Mask.gts 13.762 B, B_Mask.gbs 18.307 B,
+F_Silkscreen.gto 122.561 B, B_Silkscreen.gbo 36.236 B,
+Edge_Cuts.gm1 802 B) + drill Excellon `vram2-3op.drl` (15.425 B;
+ferramentas 0,15/0,20/0,70/0,80/3,20 mm) + mapa SVG + job;
+`bom-3op.csv` agrupada (59 linhas, qty total 121, DNP R305–R308)
+e `bom-base/opcao1/opcao2/opcao3.csv` idênticas entre si (121 refs
+cada; população única, exceto R305–R308 DNP — os arquivos por opção
+são legado de nome, a BOM vigente é a única); pick-place em
+coordenadas locais `pick-place-3op.csv` (121 refs),
+`pick-place-top.csv` (69) e `pick-place-bottom.csv` (52);
+`vram2-3op-top/bottom/in1-gnd/in2.svg`, `vram2-3op-top/bottom.png`
+(renders conferidos visualmente), `vram2-3op.pdf` e
+`vram2-3op.kicad_pro` (tier real: sinal 0,15 mm, clearance
+0,127 mm, +5V 0,30 mm, copper-edge 0,30 mm, hole clearance
+0,20 mm, via mínima 0,30×0,15 mm com anel 0,075 mm — conferir
+capacidade do fabricante antes de fabricar).
+
+**Pendências de exemplar** (antes de fabricar): medidas do
+exemplar (lingueta, interna da caixa, amostra do conector edge
+2×25), altura/folga, capacidade do fabricante para drill
+0,15 mm/anel 0,075 mm, osciloscópio das fases e os não elétricos
+declarados (silk/courtyard) se forem limpar. Sem teste em
+hardware: placar é de simulação da lógica e DRC/layout.
+
+---
+
 ## Revisão de 28/12/2026 — TXH + mapa U12 + GR8/HGR8/MCS8: placa NÃO fechada
 
 Preparado por Marcelo Coelho Silva.
