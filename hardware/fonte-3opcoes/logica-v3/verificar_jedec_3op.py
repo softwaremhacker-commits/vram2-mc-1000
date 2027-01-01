@@ -356,8 +356,9 @@ def verificar(caminho_pld, caminho_jed):
                      casos, divergências))
     assert divergências == 0
 
-    # sequência mágica da VRAM2, se os nomes existirem
-    if {"ATTR_Q", "PG0_Q", "PG1_Q", "S0", "S1"} <= set(nome_pino):
+    # sequência mágica da VRAM2, se os nomes existirem (otimização
+    # 31/12/2026: REGION interno /Y3*A10*A9, sem PG0_Q/PG1_Q/MAP_Q)
+    if {"ATTR_Q", "FONT_Q", "S0", "S1"} <= set(nome_pino):
         linhas.append("")
         linhas.append("Simulação da sequência mágica (escritas em $9FFF, "
                       "clock na borda de subida do /WE):")
@@ -367,12 +368,9 @@ def verificar(caminho_pld, caminho_jed):
         def escrita(byte):
             nonlocal estado
             entradas = {p: False for p in SINAIS if p not in TERMOS}
-            if "REGIN" in nome_pino:  # adaptacao 3op: REGION discreto
-                entradas[nome_pino["REGIN"]] = True
-            else:
-                entradas[nome_pino["Y3N"]] = False
-                entradas[nome_pino["A10"]] = True
-                entradas[nome_pino["A9"]] = True
+            entradas[nome_pino["Y3N"]] = False  # REGION interno
+            entradas[nome_pino["A10"]] = True
+            entradas[nome_pino["A9"]] = True
             for bit in range(8):
                 nome = "D%d" % bit
                 if nome in nome_pino:
@@ -381,24 +379,21 @@ def verificar(caminho_pld, caminho_jed):
             estado = próximo
             return {pinos[p]: int(v) for p, v in sorted(estado.items())}
 
-        for byte in (0xA5, 0x5A, 0xA5, 0x50):
+        for byte in (0xA5, 0x5A, 0xA5, 0x42):
             resultado = escrita(byte)
             linhas.append("- escrita $%02X -> %s" % (byte, resultado))
         assert estado[nome_pino["ATTR_Q"]] is True
-        assert estado[nome_pino["PG1_Q"]] is True
-        assert estado[nome_pino["PG0_Q"]] is False
+        assert estado[nome_pino["FONT_Q"]] is True
         for byte in (0xA5, 0x5A, 0xA5, 0x00):
             resultado = escrita(byte)
             linhas.append("- escrita $%02X -> %s" % (byte, resultado))
         assert estado[nome_pino["ATTR_Q"]] is False
+        assert estado[nome_pino["FONT_Q"]] is False
         # escrita fora da região não avanca a sequência
         estado = {p: False for p in pinos_estado}
         escrita(0xA5)
         entradas = {p: False for p in SINAIS if p not in TERMOS}
-        if "REGIN" in nome_pino:  # adaptacao 3op
-            entradas[nome_pino["REGIN"]] = False
-        else:
-            entradas[nome_pino["Y3N"]] = True      # fora do topo
+        entradas[nome_pino["Y3N"]] = True          # fora do topo
         _s, próximo, _oe = avaliar_decodificado(olmc, entradas, estado)
         assert próximo[nome_pino["S0"]] is False
         assert próximo[nome_pino["S1"]] is False

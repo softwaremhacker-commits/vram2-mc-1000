@@ -1,23 +1,22 @@
-VRAM2 TXH + mapa U12 + RH/CH/MCS, 2 chips - simulacao (sim_3op.py)
+VRAM2 TXH + mapa U12 + RH/CH/MCS, 2 chips, logica otimizada - simulacao (sim_3op.py)
 Preparado por Marcelo Coelho Silva.
 
-- GAL B (U22) entradas x especificacao: 4096 casos
-- GAL B A9_NF/A10_NF: 4096 casos
-- GAL A (U3) entradas x especificacao: 64 casos
-- sistema enables x regiao x acao x fase x TXH: 768 casos
+- GAL B (U22) entradas x especificacao (decode/FONT_SEL/ATTR_EFF): 4096 casos
+- GAL A (U3) entradas x especificacao (A9/A10_NF, CLK574): 1024 casos
+- GAL estado (U4) entradas x estados (REGION interno): 8192 casos
+- sistema flip-flops x modo COL32 x regiao x acao x fase: 1344 casos
 - FA 128x12 (linha x codigo8): 3072 casos
 - atributo plano unico $9E00-$9FFF: 512 casos
 - tela 6KiB /Y0-/Y2: 3 casos
-- FONT_SEL alfa x fonte (codigo em /Y2 tambem): 8192 casos
+- FONT_SEL GAL B alfa TA/COL32 x flip-flops (codigo em /Y2 tambem): 16384 casos
 - celula mux modo/INV: 131072 casos
-- TXH decode COL32 (16 combinacoes): 16 casos
+- TXH decode COL32 na GAL B (16 combinacoes x flip-flop): 32 casos
 - TXH ausente fora de SG4+CSS=1: 6 casos
 - TXH atributo forcado x fonte x fase: 2048 casos
-- plano unico varredura $9E00: 16 casos
+- plano unico varredura $9E00 + CLK574 (GAL A): 16 casos
 - CPU /Y3 endereco glifo/atributo: 16 casos
 - TXH saida/reentrada sem estado residual: 6 casos
-- decode COL32 normal/MCS/RH/CH/TXH: 16 casos
-- GAL B GMFORCE so no MCS (CH nao forca): 8 casos
+- decode COL32 normal/MCS/RH/CH/TXH na GAL B: 32 casos
 - TABG RH/CH bit por byte de tela 6KiB: 6144 casos
 - TABG RH/CH tamanho por tela: 5 casos
 - RH/CH CSS_TA/ATTR_EFF: 16 casos
@@ -28,13 +27,14 @@ Preparado por Marcelo Coelho Silva.
 - TABG MCS par por byte lido 6KiB: 6144 casos
 - TABG MCS tamanho por tela: 5 casos
 - GM/CSS por modo (normal/MCS/RH/CH/TXH x COL32 x TABG): 32768 casos
-- sequencia magica bytes de comando: 256 casos
+- sequencia magica bytes de comando (bits 4/3/2 ignorados): 256 casos
 - sequencia magica fora da regiao: 1 casos
+- REGION interno GAL estado (/Y3 x A'10 x A'9): 8 casos
 - contador linha fileira 0-11: 1 casos
 - contador linha clear /FS: 1 casos
-- netlist componentes: 176 casos
-- netlist redes: 242 casos
-- TOTAL: 199835 casos, 0 falhas
+- netlist componentes: 121 casos
+- netlist redes: 190 casos
+- TOTAL: 213584 casos, 0 falhas
 
-0 falhas: 2 chips (U1 6264 6 KiB tela $8000-$97FF, U12 6116 glifos 128x12 $9800-$9DFF + atributos $9E00-$9FFF um plano), sem dois drivers em Dp/AT (FONT=AT, DDc mux unico), alvo unico da CPU por regiao, codigo (U1) em paralelo com a fase atributo e glifo na fase seguinte do mesmo U12 (latch U8), FA 128x12=1536 exato, FONT_SEL sem mascara /Y2, INV=Dp7 sem atributo e ATB0 com atributo/TXH, sequencia magica (PG/MAP ignorados no uso) e contador de linha. TXH: decode SG4+CSS=1 exato, SG4 CSS=0 e demais modos sem TXH, atributo forcado ignorando JP1/comando, fonte por celula alfa do atributo em fases, plano unico e saida sem estado residual. Decode COL32: TXH %010xxx1x, normal %100xxxxx, MCS %101xxxxx, RH %110xxxxx, CH %111xxxxx. RH/CH (RHCH=AG80*AS80): TABG 768 B $9800-$9AFF, 1 bit por byte de tela de 6 KiB (bit indice&7) selecionando so a paleta (CSS via CSS_TA/U30), GM da COL32 sem forcar -- RH1/2/3/6 GM 001/011/101/111, CH1/2/3/6 GM 000/010/100/110; ATTR_EFF suprimido, glifos sobrescritos por desenho e atributos $9E00-$9FFF intactos. MCS: 2 bits TABG por byte lido, byte TABG = 4 bytes lidos, 1536 B $9800-$9DFF na tela de 6 KiB, par 00=CG6 paleta1 01=CG6 paleta2 10=RG6 paleta1 11=RG6 paleta2 (GM 110/111, CSS 0/1; GM_FORCE so no MCS, U39 GM0=GM0_IN/GM1=GM2=+5V/CSS=CSS_IN, U41 CSS_IN/GM0_IN do par).
+0 falhas: 2 chips (U1 6264 6 KiB tela $8000-$97FF, U12 6116 70ns glifos 128x12 $9800-$9DFF + atributos $9E00-$9FFF um plano), sem dois drivers em Dp/AT (FONT=AT mesma rede, DDc mux unico), alvo unico da CPU por regiao, codigo (U1) em paralelo com a fase atributo e glifo na fase seguinte do mesmo U12 (latch U8), FA 128x12=1536 exato, FONT_SEL na GAL B sem buffers e sem mascara /Y2, INV=Dp7 sem atributo e ATB0 com atributo/TXH, sequencia magica (bits PG/MAP ignorados e nao armazenados, REGION interno na GAL de estado) e contador de linha. Selecao so COL32 + TA + flip-flops ATTR_Q/FONT_Q: nenhum jumper, AS80 direto sem atributo. TXH: decode SG4+CSS=1 exato na GAL B, SG4 CSS=0 e demais modos sem TXH, atributo forcado ignorando flip-flop/comando, fonte por celula alfa do atributo em fases, plano unico e saida sem estado residual. Decode COL32: TXH %010xxx1x, normal %100xxxxx, MCS %101xxxxx, RH %110xxxxx, CH %111xxxxx, todos na GAL B (sem U31/U32); RH/CH TABG 768 B $9800-$9AFF, 1 bit por byte de tela de 6 KiB selecionando so a paleta (CSS via CSS_TA/U30), GM da COL32 sem forcar -- RH1/2/3/6 GM 001/011/101/111, CH1/2/3/6 GM 000/010/100/110; ATTR_EFF suprimido, glifos sobrescritos por desenho e atributos $9E00-$9FFF intactos. MCS: 2 bits TABG por byte lido, 1536 B $9800-$9DFF na tela de 6 KiB, par 00=CG6 paleta1 01=CG6 paleta2 10=RG6 paleta1 11=RG6 paleta2 (GM 110/111, CSS 0/1; U39 S=MCS, GM0/CSS direto do U36, sem U41/GM_FORCE).
 Fora do modelo (osciloscopio): instante de amostragem de DD pelo MC6847, fase real RP/HS do contador, DA0//MS na primeira celula, atrasos RC reais das fases.

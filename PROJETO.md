@@ -1,4 +1,4 @@
-# VRAM2 — projeto da placa (TXH + MCS + RHy + CHy, mapa glifos/atributos no U12, 2 chips)
+# VRAM2 — projeto da placa (TXH + MCS + RHy + CHy, mapa glifos/atributos no U12, 2 chips, sem jumpers)
 
 Preparado por Marcelo Coelho Silva.
 
@@ -19,10 +19,17 @@ tela, 1º bit CG6/RG6 e 2º bit paleta 1/2, GM forçado `110`/`111`;
 COL32 e a paleta (CSS) por 1 bit da TABG por byte de tela. A TABG
 mora no início da área de glifos e a sobrescreve por desenho; os
 atributos `$9E00–$9FFF` ficam intactos.
-Delta sobre a revisão de 28/12/2026: mesma BOM e mesma população,
-mudam só a programação da GAL e 2 redes — custo delta zero; checksums
-de GAL, simulação e Gerbers da codificação anterior não valem para
-esta (frentes de lógica/layout). Detalhe em
+**Otimização de 31/12/2026 (vigente): seleção só COL32 + TA +
+flip-flop, nenhum jumper.** JP2/JP3/JP5/JP6/JP8 obsoletos removidos;
+JP1/JP7 substituídos pelos flip-flops `ATTR_Q`/`FONT_Q` da GAL de
+estado; JP4 por AS80 direto. Decodes TXH/RHCH/MCS/ATTR_EFF na GAL B,
+A9/A10_NF e CLK574 na GAL A, REGION na GAL de estado; saem
+U24–U29, U31, U32 e U41. Graus: U12 6116 de 70 ns, GAL B
+ATF22V10C-7, caminho crítico em 74ACT. Placar: 121 componentes,
+190 redes, 734 pinos, 27 chips; simulação de 213.584 casos, 0
+falhas; placa de 4 camadas refechada com DRC elétrico zero, silk
+"SEM JUMPERS - COL32+TA".
+Detalhe em
 [ESTADO-E-DECISOES.md](ESTADO-E-DECISOES.md) e desenho da API das
 ROMs B/C em `API-HIBRIDOS-ROM-BC-DESENHO.md`. O texto abaixo descreve
 a revisão de 25–26/12/2026 (três opções, partição 4+2+2), preservada
@@ -55,7 +62,7 @@ no exemplar e das conferências de osciloscópio no protótipo.
 ## Documentos
 
 - [MANUAL-MONTAGEM-3OPCOES.md](MANUAL-MONTAGEM-3OPCOES.md) — população
-  única, jumpers JP1–JP8, onde carregar fonte ($9000) e atributo
+  única, sem jumpers (seleção COL32+TA), onde carregar fonte e atributo
   ($9800), comandos, formatos de fonte, recarga após gráfico, cuidados.
 - [ESTADO-E-DECISOES.md](ESTADO-E-DECISOES.md) — placar e decisões.
 - `hardware/fonte-3opcoes/logica-v3/` — lógica vigente:

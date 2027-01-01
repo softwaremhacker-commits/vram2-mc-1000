@@ -2,14 +2,18 @@
 
 Preparado por Marcelo Coelho Silva.
 
-**Vigente em 31/12/2026:** híbridos TXH (`%010xxx1x`, 66/67), MCS
-(`%101xxxxx`), RHy (`%110xxxxx`, RH1/2/3/6) e CHy (`%111xxxxx`,
-CH1/2/3/6), gráficos normais em `%100xxxxx`; GR8, HGR8 e MCS8 estão
-extintos (só como histórico datado). Mapa: tela de 6 KiB
-`$8000–$97FF` num 6264 (U1) e glifos 128×12 `$9800–$9DFF` + atributos
-`$9E00–$9FFF` num 6116 (U12) — 2 chips de VRAM. Mesma BOM da revisão
-de 28/12/2026, delta de custo zero (só GAL e 2 redes). Estado completo
-em [ESTADO-E-DECISOES.md](ESTADO-E-DECISOES.md); onde o texto abaixo
+**Vigente em 31/12/2026 — lógica otimizada, sem jumpers:** híbridos
+TXH (`%010xxx1x`, 66/67), MCS (`%101xxxxx`), RHy (`%110xxxxx`,
+RH1/2/3/6) e CHy (`%111xxxxx`, CH1/2/3/6), gráficos normais em
+`%100xxxxx`; GR8, HGR8 e MCS8 estão extintos (só como histórico
+datado). Seleção só pela porta COL32 e pela TA, com flip-flops
+`ATTR_Q`/`FONT_Q` na GAL de estado — nenhum jumper (JP1–JP8 fora).
+Mapa: tela de 6 KiB `$8000–$97FF` num 6264 (U1) e glifos 128×12
+`$9800–$9DFF` + atributos `$9E00–$9FFF` num 6116 de 70 ns (U12) —
+2 chips de VRAM. Placar: 121 componentes, 190 redes, 734 pinos,
+27 chips; simulação de 213.584 casos, 0 falhas; placa de 4 camadas
+fechada com DRC elétrico zero. Estado completo em
+[ESTADO-E-DECISOES.md](ESTADO-E-DECISOES.md); onde o texto abaixo
 (revisão de 26/12/2026) conflitar, vale esta nota.
 
 A **VRAM2** substitui a plaquinha suspensa de VRAM do CCE MC-1000 e
@@ -59,8 +63,8 @@ completo em [ESTADO-E-DECISOES.md](ESTADO-E-DECISOES.md).
 - [Projeto da placa](PROJETO.md) — arquitetura, conformidade, placar
   da lógica/layout, gabinete e custo.
 - [Manual de montagem e uso](MANUAL-MONTAGEM-3OPCOES.md) — população
-  única, jumpers JP1–JP8, onde carregar fonte/atributo, comandos e
-  formatos de fonte.
+  única, sem jumpers (seleção COL32+TA), onde carregar
+  fonte/atributo, comandos e formatos de fonte.
 - [Estado e decisões](ESTADO-E-DECISOES.md)
 - [Conceito](CONCEITO.md) · [Circuito original](CIRCUITO-ORIGINAL.md) ·
   [Atributos e precedente PC-6001](ATRIBUTOS-PC6001.md) ·

@@ -1,51 +1,47 @@
 GAL22V10
-VRAM2 U22 GAL controle B combinacional (TXH + mapa U12 + RH/CH/MCS)
-PHASE RHCH ATTREN FONTEN FONTRAW Y3N Y2N MCSN IE80 AP9 AP10 GND
-TXH FONTSEL FONTADDR MCS U12EN A9NF A10NF NC20 ATTREFF GMFORCE NC23 VCC
+VRAM2 U22 GAL controle B combinacional (decodes COL32 TXH/RHCH/MCS)
+ATTRPH AG80 ATTREN FONTEN CSS80 Y3N AS80 IE80 ATB7 ATB6 ATB5 GND
+MSWIN RHCH FONTADDR MCS U12EN FONTSEL NC19 NC20 ATTREFF NC22 NC23 VCC
 
-; Pinos: 1=PHASE_EFF 2=RHCH 3=ATTR_EN 4=FONT_EN
-;        5=FONT_SEL_RAW 6=/Y3 7=/Y2 8=nMCS 9=IE80 (sem uso nas
-;        equacoes desde 31/12/2026, rede mantida)
-;        10=A'9 11=A'10 12=GND 13=TXH 14=FONT_SEL 15=FONT_ADDR_U12
-;        16=MCS 17=U12_EN 18=A9_NF 19=A10_NF 20=reserva
-;        21=ATTR_EFF_RAW 22=GM_FORCE 23=reserva 24=VCC. Combinacional.
-; TXH %010xxx1x (31/12/2026): SG4 da COL32 com CSS em 1; decode
-; discreto TXH=/AG80*AS80*/IE80*CSS80 (U31/U32). ATTREFF=TXH+ATTR_EN:
-; TXH ignora JP1 e o bit de atributo do comando magico. ATTR_EFF
-; final e suprimido discreto (U31/U29) no RH/CH e no MCS.
-; Mapa: glifos 128x12 $9800-$9DFF e atributos $9E00-$9FFF, um plano,
-; os dois no U12. Atributo e glifo leem em fases: FONT_ADDR_U12
-; (S do mux U13-U15) = endereco de glifo quando FONT_EN e fora de
-; /Y3 e (sem atributo, continuo; com atributo, so na fase glifo
-; PHASE_EFF, depois da captura do latch). A9/A10_NF: CPU no topo
-; A'9/A'10 (escreve glifo ou atributo), varredura 1/1 (plano unico
-; $9E00). FONT_SEL sem mascara /Y2: o glifo nao esta mais no chip
-; de tela, codigo em /Y2 tambem usa fonte externa.
-; Hibridos graficos (31/12/2026): normal %100xxxxx; MCS %101xxxxx
-; (entrada nMCS pino8, saida MCS pino16); RH %110xxxxx e
-; CH %111xxxxx, os dois no sinal discreto RHCH=AG80*AS80 (pino2).
-; U12EN ligado nos tres p/ ler a TABG (RH/CH $9800-$9AFF, MCS
-; $9800-$9DFF); endereco TABG e CSS sobrescritos discretos.
-; GMFORCE so no MCS: no RH/CH o GM vem da COL32 (RH GM dos RG
-; 001/011/101/111; CH GM dos CG 000/010/100/110) e o bit da TABG
-; seleciona so a paleta (CSS, via U30/CSS_TA). No MCS, U39 forca
-; GM2=GM1=1, GM0=bit alto do par TABG (CG6 GM=110/RG6 GM=111),
-; CSS=bit baixo (paleta), via U41 (CSS_IN/GM0_IN).
+; Pinos: 1=ATTR_PHASE 2=AG80 3=ATTR_EN (flip-flop ATTR_Q) 4=FONT_EN
+;        (flip-flop FONT_Q) 5=CSS80 6=/Y3 7=AS80 8=IE80 9=ATB7
+;        10=ATB6 11=ATB5 12=GND 13=MS_WIN 14=RHCH 15=FONT_ADDR_U12
+;        16=MCS 17=U12_EN 18=FONT_SEL 19,20,22,23=reserva sempre 0
+;        21=ATTR_EFF 24=VCC. Combinacional, grau ATF22V10C-7.
+; Otimizacao 31/12/2026 (selecao so COL32 + TA + flip-flop):
+; decodes discretos U31/U32 e os buffers de FONT_SEL migraram para
+; ca. TXH=/AG80*AS80*/IE80*CSS80 (%010xxx1x) e interno as equacoes
+; (sem pino): forca o atributo ignorando ATTR_EN/comando magico.
+; RHCH=AG80*AS80 (RH %110xxxxx, CH %111xxxxx: TABG 1 bit/byte so
+; paleta, GM da COL32 sem forcar) e MCS=AG80*/AS80*IE80 (%101xxxxx:
+; TABG 2 bits/byte, GM forcado no U39 com S=MCS, sem U41).
+; ATTREFF = (TXH+ATTREN) suprimido no RH/CH e no MCS; como TXH
+; exige /AG80 e RHCH/MCS exigem AG80, o termo TXH nunca e
+; suprimido e a equacao abaixo e a forma expandida equivalente.
+; FONTADDR: endereco de glifo quando FONTEN e fora de /Y3 e (sem
+; atributo, continuo; com atributo/TXH, so na fase glifo
+; PHASE_EFF=/ATTR_PHASE*/MS_WIN, interno, depois da captura do
+; latch). U12EN ligado em RH/CH/MCS/TXH/ATTREN/FONTEN/CPU /Y3.
+; FONTSEL: celula alfa-externa da TA (ATB7/6/5=0/0/1) com
+; atributo, ou da COL32 (AG/AS/IE=0/0/1) sem atributo, e FONTEN;
+; ATTREFF entra por realimentacao da macrocelula (ja assentado
+; quando ATB muda na captura). Sem mascara /Y2: codigo em /Y2
+; tambem usa fonte externa.
 
-FONTSEL  = FONTRAW
-FONTADDR = FONTEN * Y3N * (/TXH * /ATTREN + PHASE)
-U12EN    = RHCH + /MCSN + TXH + ATTREN + FONTEN + /Y3N
-A9NF     = AP9 + Y3N
-A10NF    = AP10 + Y3N
-ATTREFF  = TXH + ATTREN
-MCS      = /MCSN
-NC20     = PHASE * /PHASE
-GMFORCE  = /MCSN
-NC23     = PHASE * /PHASE
+RHCH     = AG80 * AS80
+FONTADDR = FONTEN * Y3N * ((AG80 + /AS80 + IE80 + /CSS80) * /ATTREN + /ATTRPH * /MSWIN)
+MCS      = AG80 * /AS80 * IE80
+U12EN    = AG80 * AS80 + AG80 * /AS80 * IE80 + /AG80 * AS80 * /IE80 * CSS80 + ATTREN + FONTEN + /Y3N
+FONTSEL  = FONTEN * (ATTREFF * /ATB7 * /ATB6 * ATB5 + /ATTREFF * /AG80 * /AS80 * IE80)
+NC19     = AG80 * /AG80
+NC20     = AG80 * /AG80
+ATTREFF  = /AG80 * AS80 * /IE80 * CSS80 + ATTREN * /(AG80 * AS80) * /(AG80 * /AS80 * IE80)
+NC22     = AG80 * /AG80
+NC23     = AG80 * /AG80
 
 DESCRIPTION
-VRAM2, U22 GAL de controle B. TXH forca ATTR_EFF (mux de modo e INV
-pelo atributo, celula a celula). Atributo e glifo no mesmo U12 leem
-em fases com latch U8. Um plano de atributo so; modos JP5/JP6,
-planos JP2/JP3 e formato JP8 extintos. RH/CH nao forcam GM;
-GMFORCE so no MCS. Ver ESQUEMATICO-3OPCOES.md.
+VRAM2, U22 GAL de controle B, grau -7. Decodes TXH/RHCH/MCS e
+ATTR_EFF/FONT_SEL/FONT_ADDR/U12_EN direto da COL32, da TA (ATB) e
+dos flip-flops ATTR_Q/FONT_Q, sem jumpers e sem gates discretos
+de decode. Atributo e glifo no mesmo U12 leem em fases com latch
+U8. Um plano de atributo so. Ver ESQUEMATICO-3OPCOES.md.

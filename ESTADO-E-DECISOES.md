@@ -2,7 +2,48 @@
 
 Preparado por Marcelo Coelho Silva.
 
-## Estado em 31/12/2026 — reconstrução dos híbridos: TXH + MCS + RHy + CHy (vigente)
+## Estado em 31/12/2026 — otimização da lógica: seleção só COL32 + TA + flip-flop (vigente)
+
+Pacotes 1 e 2 auditados implementados na lógica
+(`hardware/fonte-3opcoes/logica-v3/`), por determinação de Marcelo:
+seleção só pela porta COL32 e pela TA, flip-flop se necessário.
+Estado anterior preservado em
+`historico/pre-otimizacao-logica-2026-12-31/`. Nada fabricado,
+comprado ou publicado. **Reroteamento concluído em 31/12/2026**
+(frente de layout, a pedido dele): placa de 4 camadas fechada com
+DRC elétrico zero (netlist 734 pinos/0 divergências, unconnected 0,
+dangling 0; 5.413 trilhas, 780 vias), Gerbers/BOM/pick-place/
+renders/PDF regenerados em `hardware/fonte-3opcoes/layout-4camadas/`
+(detalhe em `LAYOUT-V3-4CAMADAS.md`).
+
+- **Nenhum jumper**: JP2/JP3/JP5/JP6/JP8 obsoletos removidos;
+  JP1/JP7 substituídos pelos flip-flops `ATTR_Q`/`FONT_Q` da GAL de
+  estado (`ATTR_EN`/`FONT_EN` diretos; TXH/RH/CH/MCS pela COL32
+  independem deles; perde-se o forçado de bancada); JP4 substituído
+  por AS80 direto (A/S por célula é da TA; perde-se A/S pelo bit 7
+  sem atributo). Pull-downs de jumper removidos.
+- **GALs**: decodes TXH/RHCH/MCS/ATTR_EFF e FONT_SEL (sem buffers)
+  na GAL B direto da COL32+TA; A9/A10_NF e CLK574 na GAL A; REGION
+  dentro da GAL de estado (bits PG/MAP extintos não são mais
+  armazenados). Saem U31/U32 e, pelos gates que sobraram,
+  U24/U25/U26/U27/U28/U29 (XOR restantes num único U10, PHASE_EFF
+  interno à GAL B). U41 removido (MCS_CSS/MCS_GM0 do U36 direto no
+  U39, S=MCS; rede GM_FORCE extinta). Resistores FONT/AT fundidos
+  (FONT=AT mesma rede, um pull-down por bit).
+- **Graus**: U12 6116 70 ns; GAL B ATF22V10C-7, GAL A/estado
+  ATF22V10C-10; caminho crítico 74ACT TI (muxes, 151/153, latch,
+  XOR), restante 74HCT TI declarado (245, 161, Schmitt dos RC).
+- **Placar**: **121 componentes, 190 redes, 734 pinos** (720
+  ligados; era 176/242/955 — delta −55/−52/−221), 117 populados,
+  27 chips U; simulação **213.584 casos, 0 falhas** (era 199.835);
+  JEDEC por enumeração A 1.024 + B 4.096 + estado 8.192 = 13.312,
+  0 divergências; checksums **C9701 / C9D7C / C7321**. Temporização
+  estimada no esquemático (DDc ~345 ns nominal, TABG→CSS/GM
+  ~110 ns, FONT_SEL um nível de GAL −7); osciloscópio confirma.
+- **Pendentes**: conferências no exemplar e osciloscópio das fases;
+  fabricação, compra e publicação só com aprovação expressa.
+
+## Estado em 31/12/2026 — reconstrução dos híbridos: TXH + MCS + RHy + CHy (histórico, lógica superada pela otimização acima)
 
 Especificação vigente dos modos híbridos, aprimorada por Marcelo em
 30–31/12/2026 sobre a revisão de 28/12/2026 (seção seguinte, histórico

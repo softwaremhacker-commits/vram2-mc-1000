@@ -1,4 +1,4 @@
-# VRAM2 — manual de montagem e uso (TXH + MCS + RHy + CHy, mapa glifos/atributos no U12, 2 chips)
+# VRAM2 — manual de montagem e uso (TXH + MCS + RHy + CHy, mapa glifos/atributos no U12, 2 chips, sem jumpers)
 
 
 ## Revisão de 31/12/2026 — TXH, MCS, RHy, CHy, mapa novo, 2 chips (vigente)
@@ -31,18 +31,21 @@ codificação `%010xxx1x` — 66, ou 67 com /BANK=1:
 
 Byte de atributo: bit7=A/G, 6=A/S, 5=INT/EXT, 4=GM0, 3=GM1, 2=GM2,
 1=CSS, 0=INV. No TXH o bit 7 do caractere não comanda o inverso
-(quem manda é o bit 0 do atributo). TXH ignora JP1 e o bit de
-atributo do comando mágico; com a fonte ligada (JP7 ou comando),
+(quem manda é o bit 0 do atributo). TXH ignora o flip-flop
+`ATTR_Q` e o bit de atributo do comando mágico; com a fonte ligada
+(flip-flop `FONT_Q`, pelo comando mágico),
 célula alfa-externa do atributo (bits 7/6/5 = 0/0/1) usa o glifo
 externo, em fases com o atributo. Sair do SG4 ou limpar CSS desliga
 o TXH na hora, sem estado residual. Programa antigo em SG4 deve
 limpar CSS para o SG4 comum.
 
-**Jumpers.** JP1 (atributo) e JP7 (fonte): ON/AUTO como antes. JP4:
-como antes, fora do atributo. JP2/JP3 (planos), JP5/JP6 (modos) e
-JP8 (formato): **obsoletos, sem shunt**. Comando mágico: bits de
-atributo (`$40`) e fonte (`$02`) vigentes; bits de plano/MAP aceitos
-e ignorados.
+**Sem jumpers.** A seleção é só pela porta COL32 e pela TA, com
+flip-flop onde é preciso guardar estado: atributo e fonte pelos
+flip-flops `ATTR_Q`/`FONT_Q` da GAL de estado (comando mágico, bits
+`$40` e `$02`; bits de plano/MAP aceitos e ignorados) e A/S por
+AS80 direto fora do atributo. JP1–JP8 não existem mais nesta
+revisão — nada para shuntar na montagem. Perde-se o forçado ligado
+de bancada e o A/S pelo bit 7 sem atributo.
 
 **Híbridos gráficos MCS, RHy e CHy.** Em modo gráfico (A/G=1), bits
 6–5 da COL32: `00` gráficos normais (`%100xxxxx`, GM e CSS da COL32),
@@ -62,12 +65,11 @@ TABG de 1.536 B `$9800–$9DFF` na tela de 6 KiB. A TABG sobrescreve a
 tabela de glifos por desenho — voltar ao texto externo/TXH exige
 recompor a fonte. Atributos `$9E00–$9FFF` ficam intactos.
 
-**GALs.** Mesma BOM e mesma população da revisão de 28/12/2026 —
-mudam só a programação da GAL e 2 redes. Os checksums daquela revisão
-(A C76C7, B CA20C, estado C91F3) **não** valem para esta codificação;
-gravar os `.jed` novos de `hardware/fonte-3opcoes/logica-v3/` quando a
-frente de lógica os fechar. População única: 176 componentes (172
-populados; DNP só o preset alternativo R305–R308), 36 chips U. Montagem híbrida: SMT do fabricante no que
+**GALs.** Lógica otimizada de 31/12/2026: gravar os `.jed` de
+`hardware/fonte-3opcoes/logica-v3/` — A (U3, ATF22V10C-10) checksum
+C9701, B (U22, ATF22V10C-7) C9D7C, estado (U4, ATF22V10C-10) C7321.
+População única: 121 componentes (117 populados; DNP só o preset
+alternativo R305–R308), 27 chips U, nenhum jumper. Montagem híbrida: SMT do fabricante no que
 montar bem/barato e o restante em casa, encapsulamentos
 soldáveis/inspecionáveis à mão.
 
